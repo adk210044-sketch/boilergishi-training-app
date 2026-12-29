@@ -1,8 +1,6 @@
 // Zen Habit デザイントークン
 // 出典: design_handoff_zen_habit_v2/01_prototype/components/tokens.jsx の TOKENS_A
-// 「ボイラー技士合格トレーニング」— 禅・ミニマル・オフホワイト × 深緑モス
-//
-// ⚠️ 厳守: 青系色は使わない。キャラクター/アバターは入れない。
+// 「ボイラー技士合格トレーニング」— 禅・ミニマル・オフホワイト × アプリアイコンの濃紺
 import 'package:flutter/material.dart';
 
 /// Zen Habit カラー・スペーシング・角丸トークン
@@ -18,14 +16,14 @@ class ZenColors {
   static const Color line = Color(0xFFE3DECD); // divider
   static const Color card = Color(0xFFFFFFFF);
 
-  // accent (深緑モス)
-  static const Color accent = Color(0xFF4A5D3A);
-  static const Color accentDeep = Color(0xFF2E3D24);
-  static const Color accentSoft = Color(0xFFDDE5D4);
+  // accent (アプリアイコンの濃紺)
+  static const Color accent = Color(0xFF1C3A6B);
+  static const Color accentDeep = Color(0xFF102447);
+  static const Color accentSoft = Color(0xFFDCE3F0);
   static const Color accentInk = Color(0xFFFAF8F3);
 
   // semantic
-  static const Color correct = Color(0xFF4A5D3A);
+  static const Color correct = Color(0xFF1C3A6B);
   static const Color wrong = Color(0xFFB0553F); // muted terracotta
   static const Color wrongSoft = Color(0xFFF0DDD6);
   static const Color gold = Color(0xFFB99560); // 花丸ゴールド
@@ -36,10 +34,10 @@ class ZenColors {
 
   // category dots (ボイラー技士試験の4科目)
   static const Map<String, Color> catDot = {
-    'ボイラーの構造に関する知識': Color(0xFF7B8A4D),
+    'ボイラーの構造に関する知識': Color(0xFF1C3A6B),
     'ボイラーの取扱いに関する知識': Color(0xFFB99560),
     '燃料及び燃焼に関する知識': Color(0xFFA96F5E),
-    '関係法令': Color(0xFF6B8288),
+    '関係法令': Color(0xFF4D6B8A),
   };
 
   static Color catDotColor(String category) => catDot[category] ?? accent;

@@ -47,7 +47,7 @@ class OnbHowItWorksScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      '毎日違う9問。5日(Day1-5)で試験1回分を一周し、\n残り2日(Day6-7)でミスの多かった問題だけを復習。',
+                      '毎日違う8問。5日(Day1-5)で試験1回分を一周し、\n残り2日(Day6-7)でミスの多かった問題だけを復習。',
                       style: TextStyle(
                         fontSize: 13,
                         color: ZenColors.inkSub,
@@ -113,7 +113,7 @@ class OnbHowItWorksScreen extends StatelessWidget {
                       badgeColor: ZenColors.accentSoft,
                       badgeTextColor: ZenColors.accentDeep,
                       title: '5日で、試験1回分を解く',
-                      desc: '各分野からバランスよく 9問 / 日。\n同じ日の中では、何度でも同じ9問に再挑戦可。',
+                      desc: '各分野からバランスよく 8問 / 日。\n同じ日の中では、何度でも同じ8問に再挑戦可。',
                       border: ZenColors.line,
                     ),
                     const SizedBox(height: 10),
@@ -122,7 +122,7 @@ class OnbHowItWorksScreen extends StatelessWidget {
                       badgeColor: ZenColors.gold,
                       badgeTextColor: Colors.white,
                       title: '2日で、弱点を乗り越える',
-                      desc: 'Day 1-5 のミス率TOP 9問を自動抽出。\n1周ごとに、確実に力がつく。',
+                      desc: 'Day 1-5 のミス率TOP 8問を自動抽出。\n1周ごとに、確実に力がつく。',
                       border: ZenColors.gold.withValues(alpha: 0.27),
                       borderWidth: 1.5,
                     ),

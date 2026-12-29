@@ -76,7 +76,7 @@ class _SplashScreenState extends State<SplashScreen> {
                           builder: (context, value, child) =>
                               Opacity(opacity: value, child: child),
                           child: const Text(
-                            '9',
+                            '8',
                             style: TextStyle(
                               fontSize: 44,
                               fontWeight: FontWeight.w200,
@@ -98,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     child: Column(
                       children: [
                         const Text(
-                          '1日9問',
+                          '1日8問',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w500,
@@ -108,7 +108,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          '衛 生 管 理 者',
+                          'ボ イ ラ ー 技 士',
                           style: TextStyle(
                             fontSize: 17,
                             color: ZenColors.inkSub,

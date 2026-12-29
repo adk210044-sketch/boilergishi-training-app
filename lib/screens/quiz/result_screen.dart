@@ -27,7 +27,7 @@ const List<_ResultMessage> _tierHanamaru = [
   _ResultMessage('満点。お見事。', '本日のカレンダーに ◎ を刻みました。'),
   _ResultMessage('文句なしの満点。', '積み重ねが、いま結果になりました。'),
   _ResultMessage('完璧です。', 'この調子で、次のDayも。'),
-  _ResultMessage('全問正解。', '迷いのない9問でした。'),
+  _ResultMessage('全問正解。', '迷いのない8問でした。'),
 ];
 
 const List<_ResultMessage> _tierGood = [

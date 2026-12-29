@@ -1,28 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/zen_tokens.dart';
 
 /// 公開済みの利用規約・プライバシーポリシーページ (Firebase Hosting)
+/// ⚠️ 本アプリ(ボイラー技士合格トレーニング)専用の公開ページは未作成のため、
+/// 現状は [openLegalUrl] 内で外部URLへのアクセスを行わず、常にアプリ内蔵の
+/// 静的テキスト ([kTermsOfServiceText] / [kPrivacyPolicyText]) を表示している。
+/// 専用ページを公開した場合は、下記URLをそのページに差し替えた上で
+/// openLegalUrl 内の外部遷移処理を有効化すること。
 const String kTermsOfServiceUrl = 'https://hygienecoach-nine.web.app/terms';
 const String kPrivacyPolicyUrl = 'https://hygienecoach-nine.web.app/privacy';
 
-/// 外部ブラウザで利用規約・プライバシーポリシーの公開ページを開く。
-/// 起動できなかった場合はアプリ内の静的テキスト画面 ([LegalTextScreen]) にフォールバックする。
+/// 利用規約・プライバシーポリシーを表示する。
+/// 現状はアプリ内の静的テキスト画面 ([LegalTextScreen]) を直接表示する
+/// (本アプリ専用の外部公開ページが未整備のため、外部URLへは遷移しない)。
 Future<void> openLegalUrl(
   BuildContext context, {
   required String url,
   required String title,
   required String fallbackBody,
 }) async {
-  final uri = Uri.parse(url);
-  try {
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (launched) return;
-  } catch (_) {
-    // 起動失敗時はフォールバックへ
-  }
-  if (!context.mounted) return;
   Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) => LegalTextScreen(title: title, body: fallbackBody),

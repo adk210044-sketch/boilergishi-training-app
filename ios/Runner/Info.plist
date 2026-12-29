@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>衛生管理者 1日9問</string>
+	<string>ボイラー技士合格トレーニング</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>flutter_app</string>
+	<string>ボイラー技士合格トレーニング</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -45,6 +45,8 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- ⚠️ 以下は旧アプリ(衛生管理者試験 1日9問)のAdMob App IDを暫定流用している。
+	     本番リリース前に本アプリ専用のAdMob App IDに差し替えること。 -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-1683177610891884~5294699403</string>
 	<key>SKAdNetworkItems</key>

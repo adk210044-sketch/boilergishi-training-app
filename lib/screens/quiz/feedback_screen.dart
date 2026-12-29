@@ -250,18 +250,24 @@ class FeedbackScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '公 式  解 説',
+                                  '問 題 文',
                                   style: ZenText.kicker(letterSpacing: 2.0),
                                 ),
                                 const SizedBox(height: 10),
                                 Text(
-                                  q.officialExplanation,
+                                  q.text,
                                   style: const TextStyle(
                                     fontSize: 14,
                                     height: 1.85,
                                     color: ZenColors.ink,
                                   ),
                                 ),
+                                if (q.hasImages) ...[
+                                  const SizedBox(height: 14),
+                                  QuestionFigureImages(
+                                    imagePaths: q.imagePaths,
+                                  ),
+                                ],
                               ],
                             ),
                           ),

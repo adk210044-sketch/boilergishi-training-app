@@ -48,7 +48,7 @@ class OnbWelcomeScreen extends StatelessWidget {
                             style: TextStyle(fontWeight: FontWeight.w500),
                           ),
                           TextSpan(
-                            text: '1日、9問だけ。',
+                            text: '1日、8問だけ。',
                             style: TextStyle(fontWeight: FontWeight.w300),
                           ),
                         ],
@@ -56,7 +56,7 @@ class OnbWelcomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     const Text(
-                      '衛生管理者の過去問を、通勤の 5分で。\n迷わず、選ばず、リズムで解く。',
+                      'ボイラー技士の過去問を、通勤の 5分で。\n迷わず、選ばず、リズムで解く。',
                       style: TextStyle(
                         fontSize: 14,
                         color: ZenColors.inkSub,
@@ -94,7 +94,7 @@ class OnbWelcomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            '最初の7日間は、全14回・1,000問以上が使い放題。\n8日目以降は直近2回分が、ずっと無料で使えます。',
+                            '最初の7日間は、全16回・640問が使い放題。\n8日目以降は直近2回分が、ずっと無料で使えます。',
                             style: TextStyle(
                               fontSize: 13,
                               color: ZenColors.ink,

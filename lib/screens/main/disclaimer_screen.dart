@@ -6,7 +6,7 @@ import '../../core/theme/zen_tokens.dart';
 /// 試験実施機関・所管官庁の公式情報源URL
 const String kExamAuthorityUrl = 'https://www.exam.or.jp/';
 const String kMhlwUrl =
-    'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/anzen/anzeneisei22/index.html';
+    'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/anzen/index.html';
 
 /// 本アプリについて(免責事項・公式情報源リンク)画面。
 ///
@@ -68,7 +68,7 @@ class DisclaimerScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      '「衛生管理者 1日9問」は、労働安全衛生法に基づく国家資格「衛生管理者」試験の学習を支援する、民間企業が提供する過去問学習アプリです。',
+                      '「ボイラー技士合格トレーニング」は、労働安全衛生法及びボイラー及び圧力容器安全規則に基づく国家資格「ボイラー技士」(1級・2級)試験の学習を支援する、民間企業が提供する過去問学習アプリです。',
                       style: TextStyle(
                         fontSize: 13.5,
                         color: ZenColors.inkSub,

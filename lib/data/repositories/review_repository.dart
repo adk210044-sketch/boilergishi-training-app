@@ -72,7 +72,7 @@ class ReviewRepository {
   }
 
   /// 苦手復習N問 (無料版) or 無制限 (有料版) をランダム抽出
-  /// N = examType に応じた1日あたり問題数 (第1種=9 / 第2種=6)
+  /// N = examType に応じた1日あたり問題数 (1級=8 / 2級=8)
   Future<List<QuizQuestion>> buildReviewSet({
     required bool purchased,
     required int dailyCount,

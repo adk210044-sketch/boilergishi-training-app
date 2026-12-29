@@ -112,16 +112,16 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 _examTypeTile(
                   context,
-                  value: 'type1',
-                  label: '第1種 衛生管理者',
-                  sub: '有害業務あり · 1日9問',
+                  value: 'lv2',
+                  label: '2級 ボイラー技士',
+                  sub: '4科目40問 · 1日8問 · 3時間',
                   current: appState.examType,
                 ),
                 _examTypeTile(
                   context,
-                  value: 'type2',
-                  label: '第2種 衛生管理者',
-                  sub: '有害業務なし · 1日6問',
+                  value: 'lv1',
+                  label: '1級 ボイラー技士',
+                  sub: '4科目40問 · 1日8問 · 4時間',
                   current: appState.examType,
                 ),
                 const SizedBox(height: 8),
@@ -228,7 +228,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AppState>(
       builder: (context, appState, _) {
-        final examTypeLabel = appState.examType == 'type1' ? '第1種' : '第2種';
+        final examTypeLabel = appState.examType == 'lv1' ? '1級' : '2級';
         final fontSizeLabel = switch (appState.fontSize) {
           'small' => '小',
           'large' => '大',
@@ -341,8 +341,12 @@ class SettingsScreen extends StatelessWidget {
                       _row(
                         context,
                         label: '購入プラン',
-                        value: appState.purchased ? '買い切り版 購入済み' : '無料版',
-                        onTap: appState.purchased
+                        value: appState.purchased
+                            ? '買い切り版 購入済み'
+                            : appState.subscriptionActive
+                            ? 'サブスク利用中'
+                            : '無料版',
+                        onTap: (appState.purchased || appState.subscriptionActive)
                             ? null
                             : () => Navigator.of(context).push(
                                 MaterialPageRoute(
@@ -353,7 +357,7 @@ class SettingsScreen extends StatelessWidget {
                       const Padding(
                         padding: EdgeInsets.only(top: 4, bottom: 4, left: 4),
                         child: Text(
-                          '本アプリは買い切り課金制です。\nサブスクリプション(自動更新の定期課金)はありません。\n無料版には学習の妨げにならない範囲の広告(バナー)が表示されます。買い切り購入後は広告が完全に非表示になります。',
+                          '有料プランは「買い切り」と「サブスクリプション(月額)」から選べます。\n無料版には学習の妨げにならない範囲の広告(バナー)が表示されます。購入後は広告が完全に非表示になります。',
                           style: TextStyle(
                             fontSize: 11,
                             color: ZenColors.inkMute,

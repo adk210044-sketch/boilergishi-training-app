@@ -164,7 +164,7 @@ class ExamSessionRepository {
   }
 
   /// Day6-7 用のミス率TOPNを生成 (未生成なら計算して保存)
-  /// N = examType に応じた1日あたり問題数 (第1種=9 / 第2種=6)
+  /// N = examType に応じた1日あたり問題数 (1級=8 / 2級=8)
   Future<List<QuizQuestion>> ensureReviewSet(ExamSession session) async {
     final n = DaySplitService.dailyCountForExamType(session.examType);
     if (session.reviewQuestionIdsJson != null) {

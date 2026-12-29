@@ -3,30 +3,18 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/zen_tokens.dart';
 import '../../data/services/purchase_service.dart';
-import '../../models/sale_campaign.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/enso_circle.dart';
 import '../main/legal_text_screen.dart';
 import 'purchased_screen.dart';
 
-/// 価格文字列 (例: "¥780") から数値を抽出する。パース不能な場合は null。
-int? _extractYen(String? priceStr) {
-  if (priceStr == null) return null;
-  final digits = RegExp(r'[\d,]+').firstMatch(priceStr)?.group(0);
-  if (digits == null) return null;
-  return int.tryParse(digits.replaceAll(',', ''));
-}
+/// 買い切りプラン固定価格 (ストアから取得できない場合のフォールバック表示用)。
+const int kOneTimeFallbackYen = 680;
 
-/// 「買い切り価格を1年間 (365日) 使うとしたら1日あたりいくらか」を計算する。
-/// 買い切りなので実際には期間の制約はないが、日割り換算は価格の「軽さ」を
-/// 直感的に伝えるための訴求表現 (提案D)。
-String _perDayLabel(String? priceStr) {
-  final yen = _extractYen(priceStr) ?? 780;
-  final perDay = (yen / 365).ceil();
-  return '¥$yen ＝ 1日あたり 約¥$perDay';
-}
+/// サブスクリプションプラン固定価格 (ストアから取得できない場合のフォールバック表示用)。
+const int kSubscriptionFallbackYen = 380;
 
-/// Paywall (ZenPaywall) — ¥780 買い切りの明快な提示。
+/// Paywall (ZenPaywall) — 買い切り¥680 / サブスクリプション¥380(月額) の2プラン提示。
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
 
@@ -37,14 +25,16 @@ class PaywallScreen extends StatefulWidget {
 class _PaywallScreenState extends State<PaywallScreen> {
   bool _processing = false;
   bool _hasNavigated = false;
+  PurchasePlan _selectedPlan = PurchasePlan.oneTime;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // 購入が非同期に確定した (ストアからのコールバック) 際に、
-    // AppState.purchased が true になったら自動的に完了画面へ遷移する。
+    // AppState.purchased / subscriptionActive が true になったら
+    // 自動的に完了画面へ遷移する。
     final appState = context.watch<AppState>();
-    if (appState.purchased && !_hasNavigated) {
+    if ((appState.purchased || appState.subscriptionActive) && !_hasNavigated) {
       _hasNavigated = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -69,7 +59,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   Future<void> _purchase(BuildContext context) async {
     if (_processing) return;
     setState(() => _processing = true);
-    final started = await PurchaseService.instance.buy();
+    final started = await PurchaseService.instance.buy(plan: _selectedPlan);
     // buy() が false を返した場合は onPurchaseError 経由でメッセージが来るため、
     // ここでは起動できなかった場合のみ念のためローディングを解除する。
     if (!started && mounted) {
@@ -102,10 +92,18 @@ class _PaywallScreenState extends State<PaywallScreen> {
     );
   }
 
+  String get _oneTimePriceLabel =>
+      PurchaseService.instance.oneTimeProduct?.price ??
+      '¥$kOneTimeFallbackYen';
+
+  String get _subscriptionPriceLabel =>
+      PurchaseService.instance.subscriptionProduct?.price ??
+      '¥$kSubscriptionFallbackYen';
+
   @override
   Widget build(BuildContext context) {
     const features = [
-      (title: '全過去問 解放', sub: '令和1年〜令和8年・全14回 · 1,000問以上'),
+      (title: '全過去問 解放', sub: '1級・2級あわせて640問以上'),
       (title: '選べる過去問', sub: '未着手・挑戦中・完走が一目でわかる'),
       (title: 'おかわり機能', sub: 'Day1〜5から好きな回を選んで解き直せる'),
       (title: '学習データを引き継ぎ', sub: '苦手・花丸・連続記録は、購入後もそのまま'),
@@ -136,17 +134,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    // 年末年始セール: 開催中バナー / 事前告知
-                    if (SaleCampaign.isActive)
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
-                        child: _SaleActiveBanner(),
-                      )
-                    else if (SaleCampaign.isUpcoming)
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
-                        child: _SaleUpcomingNotice(),
-                      ),
                     // Hero
                     Padding(
                       padding: const EdgeInsets.fromLTRB(28, 20, 28, 0),
@@ -181,7 +168,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            '全 14回分の\n試験を、あなたの手に。',
+                            '全過去問を、\nあなたの手に。',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 26,
@@ -193,7 +180,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                           const SizedBox(height: 10),
                           const Text(
-                            '一度だけの買い切り。広告なし、サブスクなし。',
+                            '買い切り、またはサブスクリプションから選べます。',
                             style: TextStyle(
                               fontSize: 12,
                               color: ZenColors.inkSub,
@@ -204,9 +191,42 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         ],
                       ),
                     ),
+                    // Plan selection cards
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _PlanCard(
+                              title: '買い切り',
+                              price: _oneTimePriceLabel,
+                              caption: '一度の購入でずっと使える',
+                              selected: _selectedPlan == PurchasePlan.oneTime,
+                              onTap: () => setState(
+                                () => _selectedPlan = PurchasePlan.oneTime,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _PlanCard(
+                              title: 'サブスク',
+                              price: '$_subscriptionPriceLabel / 月',
+                              caption: 'いつでも解約できる月額プラン',
+                              selected:
+                                  _selectedPlan == PurchasePlan.subscription,
+                              onTap: () => setState(
+                                () =>
+                                    _selectedPlan = PurchasePlan.subscription,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     // Feature list
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
                       child: Column(
                         children: List.generate(features.length, (i) {
                           final f = features[i];
@@ -281,48 +301,18 @@ class _PaywallScreenState extends State<PaywallScreen> {
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
               child: Column(
                 children: [
-                  if (SaleCampaign.isActive) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '¥${SaleCampaign.regularPriceYen}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: ZenColors.inkMute,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor: ZenColors.inkMute,
-                          ),
+                  if (_selectedPlan == PurchasePlan.subscription)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        '自動更新・いつでも解約可能',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: ZenColors.inkMute,
+                          letterSpacing: 0.4,
                         ),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.arrow_forward,
-                          size: 13,
-                          color: ZenColors.wrong,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          PurchaseService.instance.product?.price ??
-                              '¥${SaleCampaign.salePriceYen}',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: ZenColors.wrong,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                  ],
-                  Text(
-                    _perDayLabel(PurchaseService.instance.product?.price),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: ZenColors.inkMute,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
                     height: 58,
@@ -358,10 +348,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                const Text(
-                                  'すべての過去問を解放する',
+                                Text(
+                                  _selectedPlan == PurchasePlan.oneTime
+                                      ? 'すべての過去問を解放する'
+                                      : 'サブスクリプションを開始する',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: 1.0,
@@ -377,49 +369,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 14),
-                                if (SaleCampaign.isActive)
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        '¥${SaleCampaign.regularPriceYen}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w400,
-                                          color: ZenColors.accentInk.withValues(
-                                            alpha: 0.6,
-                                          ),
-                                          decoration:
-                                              TextDecoration.lineThrough,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        PurchaseService
-                                                .instance
-                                                .product
-                                                ?.price ??
-                                            '¥${SaleCampaign.salePriceYen}',
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                else
-                                  Text(
-                                    PurchaseService.instance.product?.price ??
-                                        '¥${SaleCampaign.regularPriceYen}',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                Text(
+                                  _selectedPlan == PurchasePlan.oneTime
+                                      ? _oneTimePriceLabel
+                                      : '$_subscriptionPriceLabel/月',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
                                   ),
+                                ),
                               ],
                             ),
                     ),
@@ -488,6 +447,95 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 }
 
+class _PlanCard extends StatelessWidget {
+  final String title;
+  final String price;
+  final String caption;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _PlanCard({
+    required this.title,
+    required this.price,
+    required this.caption,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        decoration: BoxDecoration(
+          color: selected ? ZenColors.accentSoft : ZenColors.card,
+          borderRadius: BorderRadius.circular(ZenColors.radiusCard),
+          border: Border.all(
+            color: selected ? ZenColors.accent : ZenColors.line,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: selected ? ZenColors.accentDeep : ZenColors.ink,
+                  ),
+                ),
+                Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: selected ? ZenColors.accent : Colors.transparent,
+                    border: Border.all(
+                      color: selected ? ZenColors.accent : ZenColors.line,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: selected
+                      ? const Icon(
+                          Icons.check,
+                          size: 12,
+                          color: ZenColors.accentInk,
+                        )
+                      : null,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              price,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: selected ? ZenColors.accentDeep : ZenColors.ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              caption,
+              style: TextStyle(
+                fontSize: 10,
+                color: selected ? ZenColors.accentDeep : ZenColors.inkSub,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CompareTable extends StatelessWidget {
   final int dailyCount;
   const _CompareTable({required this.dailyCount});
@@ -495,7 +543,7 @@ class _CompareTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = [
-      (label: '過去問', free: '直近2回分 ※1', paid: '全14回分'),
+      (label: '過去問', free: '直近2回分 ※1', paid: '全回分'),
       (label: '解く回を選ぶ', free: 'no', paid: 'yes'),
       (label: '苦手復習', free: '$dailyCount問まで', paid: '問題数 無制限'),
       (label: 'おかわり機能', free: 'no', paid: 'yes'),
@@ -631,7 +679,7 @@ class _CompareTable extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                '※1 インストールから7日間は全14回が無料で使い放題。8日目以降は直近2回分が無料です。',
+                '※1 インストールから7日間は全回分が無料で使い放題。8日目以降は直近2回分が無料です。',
                 style: TextStyle(fontSize: 10, color: ZenColors.inkMute),
               ),
             ),
@@ -669,130 +717,6 @@ class _CompareTable extends StatelessWidget {
           fontWeight: isPaid ? FontWeight.w600 : FontWeight.w400,
           height: 1.4,
         ),
-      ),
-    );
-  }
-}
-
-/// 年末年始セール開催中バナー。
-/// 「~~¥780~~ → ¥500」の実額訴求 + 開催中である旨を明示する。
-class _SaleActiveBanner extends StatelessWidget {
-  const _SaleActiveBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-      decoration: BoxDecoration(
-        color: ZenColors.wrongSoft,
-        borderRadius: BorderRadius.circular(ZenColors.radiusCard),
-        border: Border.all(color: ZenColors.wrong.withValues(alpha: 0.35)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.local_fire_department,
-                size: 22,
-                color: ZenColors.wrong,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  SaleCampaign.activeHeadline,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: ZenColors.wrong,
-                    letterSpacing: 0.4,
-                    height: 1.3,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            SaleCampaign.activePeriodNote,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: ZenColors.wrong,
-              letterSpacing: 0.3,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '¥${SaleCampaign.regularPriceYen}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: ZenColors.inkMute,
-                  decoration: TextDecoration.lineThrough,
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_forward, size: 14, color: ZenColors.wrong),
-              const SizedBox(width: 8),
-              Text(
-                '¥${SaleCampaign.salePriceYen}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: ZenColors.wrong,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 年末年始セール 事前告知 (開始前の期間に表示)。
-class _SaleUpcomingNotice extends StatelessWidget {
-  const _SaleUpcomingNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      decoration: BoxDecoration(
-        color: ZenColors.accentSoft.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(ZenColors.radiusCard),
-        border: Border.all(color: ZenColors.gold.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            SaleCampaign.upcomingHeadline,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: ZenColors.accentDeep,
-              letterSpacing: 0.3,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            SaleCampaign.priceComparisonLabel,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: ZenColors.gold,
-            ),
-          ),
-        ],
       ),
     );
   }

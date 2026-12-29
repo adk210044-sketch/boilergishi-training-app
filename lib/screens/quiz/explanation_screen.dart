@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/zen_tokens.dart';
 import '../../data/models/quiz_question.dart';
 import '../../providers/quiz_session_provider.dart';
+import '../../widgets/zen_widgets.dart';
 import '../main/home_screen.dart';
 import 'report_error_sheet.dart';
 
@@ -165,6 +166,10 @@ class _ExplanationScreenState extends State<ExplanationScreen> {
                               color: ZenColors.ink,
                             ),
                           ),
+                          if (q.hasImages) ...[
+                            const SizedBox(height: 14),
+                            QuestionFigureImages(imagePaths: q.imagePaths),
+                          ],
                           const SizedBox(height: 14),
                           Container(
                             padding: const EdgeInsets.symmetric(

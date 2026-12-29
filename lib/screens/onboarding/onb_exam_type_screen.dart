@@ -16,7 +16,7 @@ class OnbExamTypeScreen extends StatefulWidget {
 }
 
 class _OnbExamTypeScreenState extends State<OnbExamTypeScreen> {
-  String sel = 'type1';
+  String sel = 'lv2';
 
   @override
   Widget build(BuildContext context) {
@@ -55,17 +55,17 @@ class _OnbExamTypeScreenState extends State<OnbExamTypeScreen> {
                     ),
                     const SizedBox(height: 32),
                     _examOption(
-                      key: 'type1',
-                      label: '第 1 種 衛生管理者',
-                      sub: '有害業務あり · 44問 · 3時間',
-                      dailyN: 9,
+                      key: 'lv2',
+                      label: '2級 ボイラー技士',
+                      sub: '4科目40問 · 3時間',
+                      dailyN: 8,
                     ),
                     const SizedBox(height: 12),
                     _examOption(
-                      key: 'type2',
-                      label: '第 2 種 衛生管理者',
-                      sub: '有害業務なし · 30問 · 3時間',
-                      dailyN: 6,
+                      key: 'lv1',
+                      label: '1級 ボイラー技士',
+                      sub: '4科目40問 · 4時間',
+                      dailyN: 8,
                     ),
                     const SizedBox(height: 20),
                   ],

@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 /// 問題テーブル — exam_questions.json をそのままインポート
 class Questions extends Table {
   TextColumn get id => text()(); // e.g. "q_type1_R6年10月_1"
-  TextColumn get examType => text()(); // 'type1' | 'type2'
+  TextColumn get examType => text()(); // 'lv1' | 'lv2'
   TextColumn get year => text()(); // e.g. "令和6年10月公表"
   TextColumn get categoryKey => text()();
   TextColumn get categoryName => text()();
@@ -122,10 +122,14 @@ class QuizDrafts extends Table {
 /// ユーザー設定 (単一行)
 class UserSettings extends Table {
   IntColumn get id => integer().withDefault(const Constant(0))();
-  TextColumn get examType => text().withDefault(const Constant('type1'))();
+  TextColumn get examType => text().withDefault(const Constant('lv2'))();
   TextColumn get reminderTime => text().withDefault(const Constant('08:15'))();
   TextColumn get fontSize => text().withDefault(const Constant('medium'))();
   BoolColumn get purchased => boolean().withDefault(const Constant(false))();
+  // 月額サブスクリプション(買い切りとは別プラン)が有効かどうか。
+  // ストアからの購入更新イベントで true/false に同期する。
+  BoolColumn get subscriptionActive =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get currentSessionId => text().nullable()();
   BoolColumn get onboardingComplete =>
       boolean().withDefault(const Constant(false))();

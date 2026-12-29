@@ -7,11 +7,14 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// デバッグビルド時は誤クリック・無効ポリシー違反防止のため
 /// Google公式の「テスト広告ユニットID」にフォールバックします。
 class AdUnitIds {
-  // Android バナー広告 本番ユニットID (衛生管理者_1日9問 / AdMobコンソールで発行)
+  // ⚠️ 以下は旧アプリ(衛生管理者 1日9問)のユニットIDを暫定流用している。
+  // 本番リリース前に、本アプリ専用のAdMobアプリ・広告ユニットを新規作成し、
+  // 下記IDを差し替えること(MIGRATION_GUIDE.md 5章参照)。
+  // Android バナー広告 本番ユニットID (要差し替え)
   static const String androidBannerProd =
       'ca-app-pub-1683177610891884/7399837193';
 
-  // iOS バナー広告 本番ユニットID (衛生管理者_1日9問(iOS) / AdMobコンソールで発行)
+  // iOS バナー広告 本番ユニットID (要差し替え)
   static const String iosBannerProd = 'ca-app-pub-1683177610891884/9289784730';
 
   // Android バナー広告 テストユニットID (Google公式、デバッグ時のみ使用)

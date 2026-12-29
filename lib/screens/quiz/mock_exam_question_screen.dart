@@ -366,7 +366,16 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
-                          child: Text(q.text, style: ZenText.questionText()),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(q.text, style: ZenText.questionText()),
+                              if (q.hasImages) ...[
+                                const SizedBox(height: 16),
+                                QuestionFigureImages(imagePaths: q.imagePaths),
+                              ],
+                            ],
+                          ),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),

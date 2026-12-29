@@ -3057,7 +3057,7 @@ class $UserSettingsTable extends UserSettings
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('type1'),
+    defaultValue: const Constant('lv2'),
   );
   static const VerificationMeta _reminderTimeMeta = const VerificationMeta(
     'reminderTime',
@@ -3095,6 +3095,20 @@ class $UserSettingsTable extends UserSettings
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'CHECK ("purchased" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _subscriptionActiveMeta =
+      const VerificationMeta('subscriptionActive');
+  @override
+  late final GeneratedColumn<bool> subscriptionActive = GeneratedColumn<bool>(
+    'subscription_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("subscription_active" IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -3168,6 +3182,7 @@ class $UserSettingsTable extends UserSettings
     reminderTime,
     fontSize,
     purchased,
+    subscriptionActive,
     currentSessionId,
     onboardingComplete,
     notificationsEnabled,
@@ -3214,6 +3229,15 @@ class $UserSettingsTable extends UserSettings
       context.handle(
         _purchasedMeta,
         purchased.isAcceptableOrUnknown(data['purchased']!, _purchasedMeta),
+      );
+    }
+    if (data.containsKey('subscription_active')) {
+      context.handle(
+        _subscriptionActiveMeta,
+        subscriptionActive.isAcceptableOrUnknown(
+          data['subscription_active']!,
+          _subscriptionActiveMeta,
+        ),
       );
     }
     if (data.containsKey('current_session_id')) {
@@ -3290,6 +3314,10 @@ class $UserSettingsTable extends UserSettings
         DriftSqlType.bool,
         data['${effectivePrefix}purchased'],
       )!,
+      subscriptionActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}subscription_active'],
+      )!,
       currentSessionId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}current_session_id'],
@@ -3325,6 +3353,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
   final String reminderTime;
   final String fontSize;
   final bool purchased;
+  final bool subscriptionActive;
   final String? currentSessionId;
   final bool onboardingComplete;
   final bool notificationsEnabled;
@@ -3336,6 +3365,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
     required this.reminderTime,
     required this.fontSize,
     required this.purchased,
+    required this.subscriptionActive,
     this.currentSessionId,
     required this.onboardingComplete,
     required this.notificationsEnabled,
@@ -3350,6 +3380,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
     map['reminder_time'] = Variable<String>(reminderTime);
     map['font_size'] = Variable<String>(fontSize);
     map['purchased'] = Variable<bool>(purchased);
+    map['subscription_active'] = Variable<bool>(subscriptionActive);
     if (!nullToAbsent || currentSessionId != null) {
       map['current_session_id'] = Variable<String>(currentSessionId);
     }
@@ -3369,6 +3400,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       reminderTime: Value(reminderTime),
       fontSize: Value(fontSize),
       purchased: Value(purchased),
+      subscriptionActive: Value(subscriptionActive),
       currentSessionId: currentSessionId == null && nullToAbsent
           ? const Value.absent()
           : Value(currentSessionId),
@@ -3392,6 +3424,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       reminderTime: serializer.fromJson<String>(json['reminderTime']),
       fontSize: serializer.fromJson<String>(json['fontSize']),
       purchased: serializer.fromJson<bool>(json['purchased']),
+      subscriptionActive: serializer.fromJson<bool>(json['subscriptionActive']),
       currentSessionId: serializer.fromJson<String?>(json['currentSessionId']),
       onboardingComplete: serializer.fromJson<bool>(json['onboardingComplete']),
       notificationsEnabled: serializer.fromJson<bool>(
@@ -3410,6 +3443,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
       'reminderTime': serializer.toJson<String>(reminderTime),
       'fontSize': serializer.toJson<String>(fontSize),
       'purchased': serializer.toJson<bool>(purchased),
+      'subscriptionActive': serializer.toJson<bool>(subscriptionActive),
       'currentSessionId': serializer.toJson<String?>(currentSessionId),
       'onboardingComplete': serializer.toJson<bool>(onboardingComplete),
       'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
@@ -3424,6 +3458,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
     String? reminderTime,
     String? fontSize,
     bool? purchased,
+    bool? subscriptionActive,
     Value<String?> currentSessionId = const Value.absent(),
     bool? onboardingComplete,
     bool? notificationsEnabled,
@@ -3435,6 +3470,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
     reminderTime: reminderTime ?? this.reminderTime,
     fontSize: fontSize ?? this.fontSize,
     purchased: purchased ?? this.purchased,
+    subscriptionActive: subscriptionActive ?? this.subscriptionActive,
     currentSessionId: currentSessionId.present
         ? currentSessionId.value
         : this.currentSessionId,
@@ -3454,6 +3490,9 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
           : this.reminderTime,
       fontSize: data.fontSize.present ? data.fontSize.value : this.fontSize,
       purchased: data.purchased.present ? data.purchased.value : this.purchased,
+      subscriptionActive: data.subscriptionActive.present
+          ? data.subscriptionActive.value
+          : this.subscriptionActive,
       currentSessionId: data.currentSessionId.present
           ? data.currentSessionId.value
           : this.currentSessionId,
@@ -3480,6 +3519,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
           ..write('reminderTime: $reminderTime, ')
           ..write('fontSize: $fontSize, ')
           ..write('purchased: $purchased, ')
+          ..write('subscriptionActive: $subscriptionActive, ')
           ..write('currentSessionId: $currentSessionId, ')
           ..write('onboardingComplete: $onboardingComplete, ')
           ..write('notificationsEnabled: $notificationsEnabled, ')
@@ -3496,6 +3536,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
     reminderTime,
     fontSize,
     purchased,
+    subscriptionActive,
     currentSessionId,
     onboardingComplete,
     notificationsEnabled,
@@ -3511,6 +3552,7 @@ class UserSetting extends DataClass implements Insertable<UserSetting> {
           other.reminderTime == this.reminderTime &&
           other.fontSize == this.fontSize &&
           other.purchased == this.purchased &&
+          other.subscriptionActive == this.subscriptionActive &&
           other.currentSessionId == this.currentSessionId &&
           other.onboardingComplete == this.onboardingComplete &&
           other.notificationsEnabled == this.notificationsEnabled &&
@@ -3524,6 +3566,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
   final Value<String> reminderTime;
   final Value<String> fontSize;
   final Value<bool> purchased;
+  final Value<bool> subscriptionActive;
   final Value<String?> currentSessionId;
   final Value<bool> onboardingComplete;
   final Value<bool> notificationsEnabled;
@@ -3535,6 +3578,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     this.reminderTime = const Value.absent(),
     this.fontSize = const Value.absent(),
     this.purchased = const Value.absent(),
+    this.subscriptionActive = const Value.absent(),
     this.currentSessionId = const Value.absent(),
     this.onboardingComplete = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
@@ -3547,6 +3591,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     this.reminderTime = const Value.absent(),
     this.fontSize = const Value.absent(),
     this.purchased = const Value.absent(),
+    this.subscriptionActive = const Value.absent(),
     this.currentSessionId = const Value.absent(),
     this.onboardingComplete = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
@@ -3559,6 +3604,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     Expression<String>? reminderTime,
     Expression<String>? fontSize,
     Expression<bool>? purchased,
+    Expression<bool>? subscriptionActive,
     Expression<String>? currentSessionId,
     Expression<bool>? onboardingComplete,
     Expression<bool>? notificationsEnabled,
@@ -3571,6 +3617,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
       if (reminderTime != null) 'reminder_time': reminderTime,
       if (fontSize != null) 'font_size': fontSize,
       if (purchased != null) 'purchased': purchased,
+      if (subscriptionActive != null) 'subscription_active': subscriptionActive,
       if (currentSessionId != null) 'current_session_id': currentSessionId,
       if (onboardingComplete != null) 'onboarding_complete': onboardingComplete,
       if (notificationsEnabled != null)
@@ -3586,6 +3633,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     Value<String>? reminderTime,
     Value<String>? fontSize,
     Value<bool>? purchased,
+    Value<bool>? subscriptionActive,
     Value<String?>? currentSessionId,
     Value<bool>? onboardingComplete,
     Value<bool>? notificationsEnabled,
@@ -3598,6 +3646,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
       reminderTime: reminderTime ?? this.reminderTime,
       fontSize: fontSize ?? this.fontSize,
       purchased: purchased ?? this.purchased,
+      subscriptionActive: subscriptionActive ?? this.subscriptionActive,
       currentSessionId: currentSessionId ?? this.currentSessionId,
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
@@ -3623,6 +3672,9 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
     }
     if (purchased.present) {
       map['purchased'] = Variable<bool>(purchased.value);
+    }
+    if (subscriptionActive.present) {
+      map['subscription_active'] = Variable<bool>(subscriptionActive.value);
     }
     if (currentSessionId.present) {
       map['current_session_id'] = Variable<String>(currentSessionId.value);
@@ -3650,6 +3702,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
           ..write('reminderTime: $reminderTime, ')
           ..write('fontSize: $fontSize, ')
           ..write('purchased: $purchased, ')
+          ..write('subscriptionActive: $subscriptionActive, ')
           ..write('currentSessionId: $currentSessionId, ')
           ..write('onboardingComplete: $onboardingComplete, ')
           ..write('notificationsEnabled: $notificationsEnabled, ')
@@ -6010,6 +6063,7 @@ typedef $$UserSettingsTableCreateCompanionBuilder =
       Value<String> reminderTime,
       Value<String> fontSize,
       Value<bool> purchased,
+      Value<bool> subscriptionActive,
       Value<String?> currentSessionId,
       Value<bool> onboardingComplete,
       Value<bool> notificationsEnabled,
@@ -6023,6 +6077,7 @@ typedef $$UserSettingsTableUpdateCompanionBuilder =
       Value<String> reminderTime,
       Value<String> fontSize,
       Value<bool> purchased,
+      Value<bool> subscriptionActive,
       Value<String?> currentSessionId,
       Value<bool> onboardingComplete,
       Value<bool> notificationsEnabled,
@@ -6061,6 +6116,11 @@ class $$UserSettingsTableFilterComposer
 
   ColumnFilters<bool> get purchased => $composableBuilder(
     column: $table.purchased,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get subscriptionActive => $composableBuilder(
+    column: $table.subscriptionActive,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6124,6 +6184,11 @@ class $$UserSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get subscriptionActive => $composableBuilder(
+    column: $table.subscriptionActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get currentSessionId => $composableBuilder(
     column: $table.currentSessionId,
     builder: (column) => ColumnOrderings(column),
@@ -6175,6 +6240,11 @@ class $$UserSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get purchased =>
       $composableBuilder(column: $table.purchased, builder: (column) => column);
+
+  GeneratedColumn<bool> get subscriptionActive => $composableBuilder(
+    column: $table.subscriptionActive,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get currentSessionId => $composableBuilder(
     column: $table.currentSessionId,
@@ -6238,6 +6308,7 @@ class $$UserSettingsTableTableManager
                 Value<String> reminderTime = const Value.absent(),
                 Value<String> fontSize = const Value.absent(),
                 Value<bool> purchased = const Value.absent(),
+                Value<bool> subscriptionActive = const Value.absent(),
                 Value<String?> currentSessionId = const Value.absent(),
                 Value<bool> onboardingComplete = const Value.absent(),
                 Value<bool> notificationsEnabled = const Value.absent(),
@@ -6249,6 +6320,7 @@ class $$UserSettingsTableTableManager
                 reminderTime: reminderTime,
                 fontSize: fontSize,
                 purchased: purchased,
+                subscriptionActive: subscriptionActive,
                 currentSessionId: currentSessionId,
                 onboardingComplete: onboardingComplete,
                 notificationsEnabled: notificationsEnabled,
@@ -6262,6 +6334,7 @@ class $$UserSettingsTableTableManager
                 Value<String> reminderTime = const Value.absent(),
                 Value<String> fontSize = const Value.absent(),
                 Value<bool> purchased = const Value.absent(),
+                Value<bool> subscriptionActive = const Value.absent(),
                 Value<String?> currentSessionId = const Value.absent(),
                 Value<bool> onboardingComplete = const Value.absent(),
                 Value<bool> notificationsEnabled = const Value.absent(),
@@ -6273,6 +6346,7 @@ class $$UserSettingsTableTableManager
                 reminderTime: reminderTime,
                 fontSize: fontSize,
                 purchased: purchased,
+                subscriptionActive: subscriptionActive,
                 currentSessionId: currentSessionId,
                 onboardingComplete: onboardingComplete,
                 notificationsEnabled: notificationsEnabled,

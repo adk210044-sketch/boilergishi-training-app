@@ -2,6 +2,56 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/zen_tokens.dart';
 
+/// 問題文に関連する図表画像を表示するウィジェット。
+/// [imagePaths] が空の場合は何も表示しない (SizedBox.shrink)。
+/// 複数図版がある問題は縦に並べて全て表示する。
+class QuestionFigureImages extends StatelessWidget {
+  final List<String> imagePaths;
+
+  const QuestionFigureImages({super.key, required this.imagePaths});
+
+  @override
+  Widget build(BuildContext context) {
+    if (imagePaths.isEmpty) return const SizedBox.shrink();
+    return Column(
+      children: imagePaths.map((path) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: ZenColors.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: ZenColors.line),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.asset(
+                path,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 80,
+                    alignment: Alignment.center,
+                    child: const Text(
+                      '図表を読み込めませんでした',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: ZenColors.inkMute,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
 /// プライマリCTA — 高さ56px, pill, accent色
 class ZenPrimaryButton extends StatelessWidget {
   final String label;

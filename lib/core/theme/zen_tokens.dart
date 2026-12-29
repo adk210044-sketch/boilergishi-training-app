@@ -1,6 +1,6 @@
 // Zen Habit デザイントークン
 // 出典: design_handoff_zen_habit_v2/01_prototype/components/tokens.jsx の TOKENS_A
-// 「衛生管理者 1日9問」— 禅・ミニマル・オフホワイト × 深緑モス
+// 「ボイラー技士合格トレーニング」— 禅・ミニマル・オフホワイト × 深緑モス
 //
 // ⚠️ 厳守: 青系色は使わない。キャラクター/アバターは入れない。
 import 'package:flutter/material.dart';
@@ -34,29 +34,23 @@ class ZenColors {
   static const double radiusCard = 16;
   static const double radiusBtn = 999;
 
-  // category dots
+  // category dots (ボイラー技士試験の4科目)
   static const Map<String, Color> catDot = {
-    '関係法令(有害)': Color(0xFF7B8A4D),
-    '労働衛生(有害)': Color(0xFFB99560),
-    '関係法令(有害以外)': Color(0xFF6B8288),
+    'ボイラーの構造に関する知識': Color(0xFF7B8A4D),
+    'ボイラーの取扱いに関する知識': Color(0xFFB99560),
+    '燃料及び燃焼に関する知識': Color(0xFFA96F5E),
     '関係法令': Color(0xFF6B8288),
-    '労働衛生(有害以外)': Color(0xFFA96F5E),
-    '労働衛生': Color(0xFFA96F5E),
-    '労働生理': Color(0xFF8B7B9B),
   };
 
   static Color catDotColor(String category) => catDot[category] ?? accent;
 }
 
-/// カテゴリ短縮ラベル
+/// カテゴリ短縮ラベル (ボイラー技士試験の4科目)
 const Map<String, String> kCategoryShort = {
-  '関係法令(有害)': '関法・有害',
-  '労働衛生(有害)': '労衛・有害',
-  '関係法令(有害以外)': '関法',
-  '労働衛生(有害以外)': '労衛',
-  '労働生理': '生理',
+  'ボイラーの構造に関する知識': '構造',
+  'ボイラーの取扱いに関する知識': '取扱い',
+  '燃料及び燃焼に関する知識': '燃料・燃焼',
   '関係法令': '関法',
-  '労働衛生': '労衛',
 };
 
 /// Zen Habit タイポグラフィ (システムフォント使用、和文は Noto Sans JP 相当)

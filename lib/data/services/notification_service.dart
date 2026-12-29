@@ -32,7 +32,7 @@ class NotificationService {
       // timezoneパッケージは初期化時、tz.local を UTC にする。
       // setLocalLocation を呼ばないと、リマインダー時刻がUTC基準で解釈され
       // 日本時間(JST=UTC+9)からズレて通知される不具合になるため、
-      // 本アプリは日本国内向け(衛生管理者試験)なので Asia/Tokyo を明示的に設定する。
+      // 本アプリは日本国内向け(ボイラー技士試験)なので Asia/Tokyo を明示的に設定する。
       try {
         tz.setLocalLocation(tz.getLocation('Asia/Tokyo'));
       } catch (e) {
@@ -104,11 +104,11 @@ class NotificationService {
 
   /// [reminderId] (DB上のReminder.id) に紐づく "HH:mm" 形式の時刻で
   /// 毎日リマインダーを再スケジュールする。
-  /// [dailyCount] は試験区分に応じた1日の問題数 (第1種=9 / 第2種=6)。
+  /// [dailyCount] は1日の問題数 (ボイラー技士は1級・2級ともど8)。
   Future<void> scheduleReminder(
     int reminderId,
     String hhmm, {
-    int dailyCount = 9,
+    int dailyCount = 8,
   }) async {
     if (kIsWeb) return;
     await init();
@@ -125,7 +125,7 @@ class NotificationService {
       await _plugin.zonedSchedule(
         id: notificationId,
         title: '今日の$dailyCount問、はじめましょう',
-        body: '1日$dailyCount問 衛生管理者 — 今日の分がまだ残っています。',
+        body: '1日$dailyCount問 ボイラー技士 — 今日の分がまだ残っています。',
         scheduledDate: scheduled,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(

@@ -58,4 +58,7 @@ class SettingsRepository {
 
   Future<void> setPurchased(bool purchased) =>
       update(UserSettingsCompanion(purchased: Value(purchased)));
+
+  Future<void> setSubscriptionActive(bool active) =>
+      update(UserSettingsCompanion(subscriptionActive: Value(active)));
 }

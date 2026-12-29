@@ -121,6 +121,10 @@ void showQuestionReviewSheet(
                             letterSpacing: 0.15,
                           ),
                         ),
+                        if (q.hasImages) ...[
+                          const SizedBox(height: 16),
+                          QuestionFigureImages(imagePaths: q.imagePaths),
+                        ],
                         const SizedBox(height: 22),
                         ...List.generate(q.choices.length, (i) {
                           final isCorrect = i == q.correctIndex;

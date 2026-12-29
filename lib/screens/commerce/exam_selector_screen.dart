@@ -608,7 +608,7 @@ class _UpgradeBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       const Text(
-                        '過去 6年分の試験にアクセスできます',
+                        '全回分の過去問にアクセスできます',
                         style: TextStyle(
                           fontSize: 11,
                           color: ZenColors.inkSub,
@@ -637,7 +637,7 @@ class _UpgradeBanner extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text(
-                    '¥780',
+                    '¥680〜',
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w300,
@@ -654,7 +654,7 @@ class _UpgradeBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '買い切り・追加課金なし',
+                        '買い切り、またはサブスク月額¥380',
                         style: TextStyle(
                           fontSize: 11,
                           color: ZenColors.accentDeep,

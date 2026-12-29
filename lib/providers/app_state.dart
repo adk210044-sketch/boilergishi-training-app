@@ -28,6 +28,9 @@ class AppState extends ChangeNotifier {
   /// 購入フロー中にUIへ伝えるエラーメッセージ (SnackBar等で一度だけ消費する)
   String? purchaseErrorMessage;
 
+  /// サブスクリプションが新規成立/更新されたことをUIに伝えるフラグ (一度だけ消費)。
+  bool subscriptionJustActivated = false;
+
   AppState(this.db) {
     settingsRepo = SettingsRepository(db);
     examRepo = ExamSessionRepository(db);
@@ -61,12 +64,25 @@ class AppState extends ChangeNotifier {
       purchaseErrorMessage = message;
       notifyListeners();
     };
+    PurchaseService.instance.onSubscriptionActive = () {
+      setSubscriptionActive(true);
+      subscriptionJustActivated = true;
+      notifyListeners();
+    };
+    PurchaseService.instance.onSubscriptionInactive = () {
+      setSubscriptionActive(false);
+    };
     PurchaseService.instance.init();
   }
 
   /// UI側で一度表示したエラーメッセージをクリアする。
   void clearPurchaseError() {
     purchaseErrorMessage = null;
+    notifyListeners();
+  }
+
+  void clearSubscriptionJustActivated() {
+    subscriptionJustActivated = false;
     notifyListeners();
   }
 
@@ -194,7 +210,13 @@ class AppState extends ChangeNotifier {
     await refreshSettings();
   }
 
+  Future<void> setSubscriptionActive(bool active) async {
+    await settingsRepo.setSubscriptionActive(active);
+    await refreshSettings();
+  }
+
   bool get purchased => settings?.purchased ?? false;
+  bool get subscriptionActive => settings?.subscriptionActive ?? false;
 
   /// 「7日間フルアクセス体験」トライアル期間の長さ。
   static const Duration trialDuration = Duration(days: 7);
@@ -220,12 +242,13 @@ class AppState extends ChangeNotifier {
     return (remaining.inHours / 24).ceil().clamp(0, trialDuration.inDays);
   }
 
-  /// 「全14回フルアクセス」を得られる条件 (購入済み or トライアル中)。
+  /// 「全回分フルアクセス」を得られる条件
+  /// (買い切り購入済み or サブスクリプション有効 or トライアル中)。
   /// 試験選択のロック判定・苦手復習の無制限化などはこちらを使うこと。
-  bool get hasFullAccess => purchased || isInTrial;
+  bool get hasFullAccess => purchased || subscriptionActive || isInTrial;
 
-  String get examType => settings?.examType ?? 'type1';
-  int get dailyQuestionCount => examType == 'type1' ? 9 : 6;
+  String get examType => settings?.examType ?? 'lv2';
+  int get dailyQuestionCount => 8;
 
   String get fontSize => settings?.fontSize ?? 'medium';
   bool get notificationsEnabled => settings?.notificationsEnabled ?? false;

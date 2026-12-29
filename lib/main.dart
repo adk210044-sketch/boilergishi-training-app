@@ -53,7 +53,7 @@ class ZenHabitApp extends StatelessWidget {
       child: Consumer<AppState>(
         builder: (context, appState, _) {
           return MaterialApp(
-            title: '衛生管理者 1日9問',
+            title: 'ボイラー技士合格トレーニング',
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
               useMaterial3: true,

@@ -12,7 +12,7 @@ import '../database/app_database.dart';
 /// - 各日は最後に問題番号順にソートする。
 class DaySplitService {
   /// [questions] は同一 examType・同一 year の問題一覧(除外済み)を渡すこと。
-  /// [dailyCount] は 1日あたりの基本問題数 (第1種=9 / 第2種=6)。
+  /// [dailyCount] は 1日あたりの基本問題数 (ボイラー技士は1級・2級とも8)。
   /// 戻り値: [ [Day1の問題], [Day2の問題], ... [Day5の問題] ]
   static List<List<Question>> buildDaySets(
     List<Question> questions, {
@@ -84,7 +84,8 @@ class DaySplitService {
     return result;
   }
 
-  /// examType に応じた1日あたりの基本問題数 (第1種=9問 / 第2種=6問)
-  static int dailyCountForExamType(String examType) =>
-      examType == 'type1' ? 9 : 6;
+  /// examType に応じた1日あたりの基本問題数。
+  /// ボイラー技士試験は1級・2級とも40問・4科目構成のため、
+  /// 5日で終わる計算として1日8問(40÷5)で両級共通とする。
+  static int dailyCountForExamType(String examType) => 8;
 }

@@ -6,9 +6,6 @@ workflows:
     integrations:
       app_store_connect: Codemagic-Admin-Key
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.boilergishi.training
       vars:
         APP_STORE_APPLE_ID: 6853602573 # ボイラー技士試験_1日8問 (com.boilergishi.training)
         BUNDLE_ID: "com.boilergishi.training"

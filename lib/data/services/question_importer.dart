@@ -21,7 +21,8 @@ class QuestionImporter {
   /// 問題データのコンテンツバージョン。
   /// 履歴:
   ///   1: 初回リリース時点のデータ (ボイラー技士1級/2級 計640問)
-  static const int currentContentVersion = 1;
+  ///   2: 選択肢と内容が重複する表画像(64問分)の imagePaths を削除
+  static const int currentContentVersion = 2;
 
   static int _extractNumberInt(String number) {
     final digits = RegExp(r'[0-9]+').firstMatch(number)?.group(0);

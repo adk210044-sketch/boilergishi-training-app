@@ -10,7 +10,7 @@ workflows:
         provisioning_profiles:
           - boilergishi_training_appstore_profile
         certificates:
-          - kohichi_nishikawa
+          - anki_gym_distribution_cert
       vars:
         APP_STORE_APPLE_ID: 6853602573 # ボイラー技士試験_1日8問 (com.boilergishi.training)
         BUNDLE_ID: "com.boilergishi.training"

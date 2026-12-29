@@ -94,7 +94,7 @@ class OnbWelcomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            '最初の7日間は、全16回・640問が使い放題。\n8日目以降は直近2回分が、ずっと無料で使えます。',
+                            '最初の7日間は、全16回・640問が使い放題。\n8日目以降は直近1回分が、ずっと無料で使えます。',
                             style: TextStyle(
                               fontSize: 13,
                               color: ZenColors.ink,

@@ -543,7 +543,7 @@ class _CompareTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = [
-      (label: '過去問', free: '直近2回分 ※1', paid: '全回分'),
+      (label: '過去問', free: '直近1回分 ※1', paid: '全回分'),
       (label: '解く回を選ぶ', free: 'no', paid: 'yes'),
       (label: '苦手復習', free: '$dailyCount問まで', paid: '問題数 無制限'),
       (label: 'おかわり機能', free: 'no', paid: 'yes'),
@@ -679,7 +679,7 @@ class _CompareTable extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                '※1 インストールから7日間は全回分が無料で使い放題。8日目以降は直近2回分が無料です。',
+                '※1 インストールから7日間は全回分が無料で使い放題。8日目以降は直近1回分が無料です。',
                 style: TextStyle(fontSize: 10, color: ZenColors.inkMute),
               ),
             ),

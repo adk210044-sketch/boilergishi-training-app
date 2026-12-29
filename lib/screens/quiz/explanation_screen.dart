@@ -229,38 +229,6 @@ class _ExplanationScreenState extends State<ExplanationScreen> {
                         ],
                       ),
                     ),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 22,
-                        vertical: 20,
-                      ),
-                      decoration: BoxDecoration(
-                        color: ZenColors.card,
-                        borderRadius: BorderRadius.circular(
-                          ZenColors.radiusCard,
-                        ),
-                        border: Border.all(color: ZenColors.line),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '公 式  解 説',
-                            style: ZenText.kicker(letterSpacing: 2.0),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            q.officialExplanation,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              height: 1.9,
-                              color: ZenColors.ink,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     const SizedBox(height: 4),
                     GestureDetector(
                       onTap: () =>

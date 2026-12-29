@@ -22,7 +22,7 @@ class NextExamPromptScreen extends StatelessWidget {
   final ExamSession session;
   final VoidCallback onReload;
 
-  /// 無料枠(直近2回 or トライアル分)で解放されている試験回を
+  /// 無料枠(直近1回 or トライアル分)で解放されている試験回を
   /// すべて完走し終えたタイミングで true になる。
   /// true の場合、次の試験回を選ぶ前に能動的な購入誘導を表示する (提案2A)。
   final bool showUpgradePrompt;

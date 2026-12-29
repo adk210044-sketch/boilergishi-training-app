@@ -148,7 +148,7 @@ class UserSettings extends Table {
   //   トライアル対象外として扱う (AppState.isInTrial は firstLaunchAt が
   //   null の場合に false を返す)。
   // - この日時から7日以内は全14回の試験回にフルアクセスでき、8日目以降は
-  //   通常の無料枠 (kFreeExamCount=直近2回) に自動的にダウングレードする。
+  //   通常の無料枠 (kFreeExamCount=直近1回) に自動的にダウングレードする。
   DateTimeColumn get firstLaunchAt => dateTime().nullable()();
 
   @override

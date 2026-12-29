@@ -12,7 +12,7 @@ import '../database/app_database.dart';
 /// 必ず該当する級のリストの先頭に新しい年度を追加すること。
 /// [ExamSessionInitializer.syncSessions] が起動の都度呼ばれ、
 /// ・まだ ExamSessions テーブルに存在しない年度を自動で追加
-/// ・直近2回 (kFreeExamCount) の isLatest / 全セッションの sortOrder を再計算
+/// ・直近1回 (kFreeExamCount) の isLatest / 全セッションの sortOrder を再計算
 /// するため、既存ユーザーの端末にも新しい試験回が自動的に反映される。
 /// (進捗データ: status/day/attempt/avgScore等は insertOnConflictUpdate が
 /// 明示的に指定したカラムのみ更新する Drift の仕様により、一切上書きされない)
@@ -46,7 +46,7 @@ List<String> yearOrderForExamType(String examType) {
   return examType == 'lv1' ? kYearOrderLv1NewestFirst : kYearOrderLv2NewestFirst;
 }
 
-const int kFreeExamCount = 2; // 直近2回分は無料
+const int kFreeExamCount = 1; // 直近1回分は無料
 
 String _labelFromYear(String year) {
   // "令和6年10月公表" -> "令和6年 10月"

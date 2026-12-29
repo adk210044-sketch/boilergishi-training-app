@@ -6,6 +6,11 @@ workflows:
     integrations:
       app_store_connect: Codemagic-Admin-Key
     environment:
+      ios_signing:
+        provisioning_profiles:
+          - boilergishi_training_appstore_profile
+        certificates:
+          - kohichi_nishikawa
       vars:
         APP_STORE_APPLE_ID: 6853602573 # ボイラー技士試験_1日8問 (com.boilergishi.training)
         BUNDLE_ID: "com.boilergishi.training"
@@ -13,18 +18,6 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Set up keychain to be used for code signing using Codemagic CLI 'keychain' command
-        script: |
-          keychain initialize
-      - name: Fetch signing files
-        script: |
-          app-store-connect fetch-signing-files "$BUNDLE_ID" \
-            --platform IOS \
-            --type IOS_APP_STORE \
-            --create
-      - name: Set up signing certificate
-        script: |
-          keychain add-certificates
       - name: Set up code signing settings on Xcode project
         script: |
           xcode-project use-profiles

@@ -45,6 +45,29 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- iOS 27 (Xcode 27 SDK) 以降、UIScene lifecycle未対応アプリは起動時に
+	     クラッシュするため必須 (Flutter公式移行ガイドに準拠)。 -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<!-- 本アプリ(ボイラー技士合格トレーニング)専用のAdMob App ID -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-1683177610891884~9369053978</string>

@@ -45,10 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-	<!-- ⚠️ 以下は旧アプリ(衛生管理者試験 1日9問)のAdMob App IDを暫定流用している。
-	     本番リリース前に本アプリ専用のAdMob App IDに差し替えること。 -->
+	<!-- 本アプリ(ボイラー技士合格トレーニング)専用のAdMob App ID -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-1683177610891884~5294699403</string>
+	<string>ca-app-pub-1683177610891884~9369053978</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

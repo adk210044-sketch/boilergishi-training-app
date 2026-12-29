@@ -7,15 +7,17 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// デバッグビルド時は誤クリック・無効ポリシー違反防止のため
 /// Google公式の「テスト広告ユニットID」にフォールバックします。
 class AdUnitIds {
-  // ⚠️ 以下は旧アプリ(衛生管理者試験 1日9問)のユニットIDを暫定流用している。
-  // 本番リリース前に、本アプリ専用のAdMobアプリ・広告ユニットを新規作成し、
-  // 下記IDを差し替えること(MIGRATION_GUIDE.md 5章参照)。
-  // Android バナー広告 本番ユニットID (要差し替え)
+  // 本アプリ(ボイラー技士合格トレーニング)はiOSのみ配信するため、
+  // iOS用のAdMobアプリ・広告ユニットを新規作成済み(AdMobアプリID:
+  // ca-app-pub-1683177610891884~9369053978)。
+  // Androidは配信しないため、Android用IDは旧アプリ(衛生管理者試験 1日9問)の
+  // ものを暫定的に残しているだけで、実際に使用されることはない。
+  // Android バナー広告 本番ユニットID (未使用・配信対象外)
   static const String androidBannerProd =
       'ca-app-pub-1683177610891884/7399837193';
 
-  // iOS バナー広告 本番ユニットID (要差し替え)
-  static const String iosBannerProd = 'ca-app-pub-1683177610891884/9289784730';
+  // iOS バナー広告 本番ユニットID (本アプリ専用・設定済み)
+  static const String iosBannerProd = 'ca-app-pub-1683177610891884/6327957663';
 
   // Android バナー広告 テストユニットID (Google公式、デバッグ時のみ使用)
   static const String androidBannerTest =

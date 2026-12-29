@@ -654,7 +654,7 @@ class _UpgradeBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '買い切り、またはサブスク月額¥380',
+                        '買い切り、または月額プラン¥380',
                         style: TextStyle(
                           fontSize: 11,
                           color: ZenColors.accentDeep,
@@ -662,7 +662,7 @@ class _UpgradeBanner extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'サブスクではありません',
+                        '月額プランではありません',
                         style: TextStyle(
                           fontSize: 10,
                           color: ZenColors.accentDeep,

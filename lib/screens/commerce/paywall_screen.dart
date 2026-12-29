@@ -180,7 +180,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                           const SizedBox(height: 10),
                           const Text(
-                            '買い切り、またはサブスクリプションから選べます。',
+                            '買い切り、または月額プランから選べます。',
                             style: TextStyle(
                               fontSize: 12,
                               color: ZenColors.inkSub,
@@ -210,7 +210,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: _PlanCard(
-                              title: 'サブスク',
+                              title: '月額プラン',
                               price: '$_subscriptionPriceLabel / 月',
                               caption: 'いつでも解約できる月額プラン',
                               selected:
@@ -351,7 +351,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 Text(
                                   _selectedPlan == PurchasePlan.oneTime
                                       ? 'すべての過去問を解放する'
-                                      : 'サブスクリプションを開始する',
+                                      : '月額プランを開始する',
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     fontSize: 15,

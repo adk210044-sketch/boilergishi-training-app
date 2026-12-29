@@ -344,7 +344,7 @@ class SettingsScreen extends StatelessWidget {
                         value: appState.purchased
                             ? '買い切り版 購入済み'
                             : appState.subscriptionActive
-                            ? 'サブスク利用中'
+                            ? '月額プラン利用中'
                             : '無料版',
                         onTap: (appState.purchased || appState.subscriptionActive)
                             ? null
@@ -357,7 +357,7 @@ class SettingsScreen extends StatelessWidget {
                       const Padding(
                         padding: EdgeInsets.only(top: 4, bottom: 4, left: 4),
                         child: Text(
-                          '有料プランは「買い切り」と「サブスクリプション(月額)」から選べます。\n無料版には学習の妨げにならない範囲の広告(バナー)が表示されます。購入後は広告が完全に非表示になります。',
+                          '有料プランは「買い切り」と「月額プラン」から選べます。\n無料版には学習の妨げにならない範囲の広告(バナー)が表示されます。購入後は広告が完全に非表示になります。',
                           style: TextStyle(
                             fontSize: 11,
                             color: ZenColors.inkMute,

@@ -1585,10 +1585,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：12／B：４／C：８」\nが正しい内容だよ。",
     "officialExplanation": "A：12／B：４／C：８",
-    "imagePaths": [
-      "assets/images/figures/B1_2022_04_26_T01.png",
-      "assets/images/figures/B1_2022_04_26_F1.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2022_04_27",
@@ -2166,10 +2163,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「A：BS₁／B：R₁／C：開／D：BS₂／E：R₂」\nが正しい内容だよ。",
     "officialExplanation": "A：BS₁／B：R₁／C：開／D：BS₂／E：R₂",
-    "imagePaths": [
-      "assets/images/figures/B1_2022_10_10_T01.png",
-      "assets/images/figures/B1_2022_10_10_FIG.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2022_10_11",
@@ -2577,10 +2571,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「A：エアレジスタ／B：アトマイザ／C：スタビライザ」\nが正しい内容だよ。",
     "officialExplanation": "A：エアレジスタ／B：アトマイザ／C：スタビライザ",
-    "imagePaths": [
-      "assets/images/figures/B1_2022_10_27_T01.png",
-      "assets/images/figures/B1_2022_10_27_FIG.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2022_10_28",
@@ -3108,10 +3099,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ：フレームリレー／Ｂ：出力リレー／Ｃ：シーケンスタイマ」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：フレームリレー／Ｂ：出力リレー／Ｃ：シーケンスタイマ",
-    "imagePaths": [
-      "assets/images/figures/B1_2023_04_09_T01.png",
-      "assets/images/figures/B1_2023_04_09_V1.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2023_04_10",
@@ -3691,9 +3679,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：0.45／B：500／C：0.3」\nが正しい内容だよ。",
     "officialExplanation": "A：0.45／B：500／C：0.3",
-    "imagePaths": [
-      "assets/images/figures/B1_2023_04_33_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2023_04_34",
@@ -3937,10 +3923,7 @@
     "correctIndex": 4,
     "aiExplanation": "正解は5番だよ。\n「降伏点／引張強さ／破断強さ」\nが正しい内容だよ。",
     "officialExplanation": "降伏点／引張強さ／破断強さ",
-    "imagePaths": [
-      "assets/images/figures/B1_2026_04_03_T01.png",
-      "assets/images/figures/B1_2026_04_03_diagram.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2026_04_04",
@@ -5075,10 +5058,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「Ａ：ＢＳ１／Ｂ：Ｒ１／Ｃ：開／Ｄ：ＢＳ２／Ｅ：Ｒ２」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：ＢＳ１／Ｂ：Ｒ１／Ｃ：開／Ｄ：ＢＳ２／Ｅ：Ｒ２",
-    "imagePaths": [
-      "assets/images/figures/B1_2026_10_10_T01.png",
-      "assets/images/figures/B1_2026_10_10_F01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2026_10_11",
@@ -5320,9 +5300,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ：水酸化物イオン／Ｂ：水酸化第一鉄／Ｃ：最低」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：水酸化物イオン／Ｂ：水酸化第一鉄／Ｃ：最低",
-    "imagePaths": [
-      "assets/images/figures/B1_2026_10_20_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2026_10_21",
@@ -5828,9 +5806,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：顕熱／B：蒸発熱」\nが正しい内容だよ。",
     "officialExplanation": "A：顕熱／B：蒸発熱",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_04_01_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_04_02",
@@ -6118,9 +6094,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「薬剤1：タンニン／薬剤2：ヒドラジン」\nが正しい内容だよ。",
     "officialExplanation": "薬剤1：タンニン／薬剤2：ヒドラジン",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_04_13_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_04_14",
@@ -6312,9 +6286,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：蒸気／B：最低」\nが正しい内容だよ。",
     "officialExplanation": "A：蒸気／B：最低",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_04_21_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_04_22",
@@ -6554,9 +6526,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：配管／B：据付基礎／C：落成」\nが正しい内容だよ。",
     "officialExplanation": "A：配管／B：据付基礎／C：落成",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_04_31_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_04_32",
@@ -6580,9 +6550,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：0.3／B：120」\nが正しい内容だよ。",
     "officialExplanation": "A：0.3／B：120",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_04_32_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_04_33",
@@ -6678,9 +6646,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「A：温水／B：出口／C：温度」\nが正しい内容だよ。",
     "officialExplanation": "A：温水／B：出口／C：温度",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_04_36_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_04_37",
@@ -6752,9 +6718,7 @@
     "correctIndex": 4,
     "aiExplanation": "正解は5番だよ。\n「A：ボイラー検査証／B：資格」\nが正しい内容だよ。",
     "officialExplanation": "A：ボイラー検査証／B：資格",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_04_39_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_04_40",
@@ -6898,9 +6862,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「機器：点火装置／構成（関連）部分：サーモスタット」\nが正しい内容だよ。",
     "officialExplanation": "機器：点火装置／構成（関連）部分：サーモスタット",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_10_05_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_10_06",
@@ -7116,9 +7078,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「弁又はコック：胴の空気抜弁／開閉：閉」\nが正しい内容だよ。",
     "officialExplanation": "弁又はコック：胴の空気抜弁／開閉：閉",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_10_14_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_10_15",
@@ -7382,9 +7342,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：圧力噴霧／B：オンオフ」\nが正しい内容だよ。",
     "officialExplanation": "A：圧力噴霧／B：オンオフ",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_10_25_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_10_26",
@@ -7432,9 +7390,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「A：油・ガスだき／B：初期燃焼／C：旋回又は交差流」\nが正しい内容だよ。",
     "officialExplanation": "A：油・ガスだき／B：初期燃焼／C：旋回又は交差流",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_10_27_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_10_28",
@@ -7554,9 +7510,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：常用水位／B：現在水位」\nが正しい内容だよ。",
     "officialExplanation": "A：常用水位／B：現在水位",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_10_32_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_10_33",
@@ -7676,9 +7630,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「A：10／B：書替／C：書替え」\nが正しい内容だよ。",
     "officialExplanation": "A：10／B：書替／C：書替え",
-    "imagePaths": [
-      "assets/images/figures/B2_2022_10_37_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2022_10_38",
@@ -7846,9 +7798,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「Ａ：返り管／Ｂ：低水位事故」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：返り管／Ｂ：低水位事故",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_04_04_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_04_05",
@@ -8088,9 +8038,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「薬剤1：ヒドラジン／薬剤2：タンニン」\nが正しい内容だよ。",
     "officialExplanation": "薬剤1：ヒドラジン／薬剤2：タンニン",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_04_14_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_04_15",
@@ -8258,9 +8206,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：固体燃料／B：揮発分／C：固定炭素」\nが正しい内容だよ。",
     "officialExplanation": "A：固体燃料／B：揮発分／C：固定炭素",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_04_21_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_04_22",
@@ -8284,9 +8230,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「A：蒸気／B：引火点」\nが正しい内容だよ。",
     "officialExplanation": "A：蒸気／B：引火点",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_04_22_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_04_23",
@@ -8526,9 +8470,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「項目：油加熱器及び燃料送給装置／点検事項：保温の状態及び損傷の有無」\nが正しい内容だよ。",
     "officialExplanation": "項目：油加熱器及び燃料送給装置／点検事項：保温の状態及び損傷の有無",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_04_32_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_04_33",
@@ -8576,9 +8518,7 @@
     "correctIndex": 4,
     "aiExplanation": "正解は5番だよ。\n「A：温水／B：出口／C：温度」\nが正しい内容だよ。",
     "officialExplanation": "A：温水／B：出口／C：温度",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_04_34_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_04_35",
@@ -8602,9 +8542,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：配管／B：据付基礎／C：落成」\nが正しい内容だよ。",
     "officialExplanation": "A：配管／B：据付基礎／C：落成",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_04_35_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_04_36",
@@ -9012,9 +8950,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「弁又はコック：水面計とボイラー間の連絡管の弁又はコック／開閉：閉」\nが正しい内容だよ。",
     "officialExplanation": "弁又はコック：水面計とボイラー間の連絡管の弁又はコック／開閉：閉",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_12_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_13",
@@ -9206,9 +9142,7 @@
     "correctIndex": 4,
     "aiExplanation": "正解は5番だよ。\n「薬剤１：亜硫酸ナトリウム／薬剤２：タンニン」\nが正しい内容だよ。",
     "officialExplanation": "薬剤１：亜硫酸ナトリウム／薬剤２：タンニン",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_20_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_21",
@@ -9232,9 +9166,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「A：蒸気／B：引火点」\nが正しい内容だよ。",
     "officialExplanation": "A：蒸気／B：引火点",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_21_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_22",
@@ -9426,9 +9358,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：油・ガスだき／B：一次空気／C：二次空気」\nが正しい内容だよ。",
     "officialExplanation": "A：油・ガスだき／B：一次空気／C：二次空気",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_29_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_30",
@@ -9476,9 +9406,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「手続き１：使用検査／手続き２：設置届／手続き３：落成検査」\nが正しい内容だよ。",
     "officialExplanation": "手続き１：使用検査／手続き２：設置届／手続き３：落成検査",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_31_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_32",
@@ -9550,9 +9478,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「A：常用水位／B：現在水位」\nが正しい内容だよ。",
     "officialExplanation": "A：常用水位／B：現在水位",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_34_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_35",
@@ -9576,9 +9502,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「A：ボイラー検査証／B：資格」\nが正しい内容だよ。",
     "officialExplanation": "A：ボイラー検査証／B：資格",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_35_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_36",
@@ -9626,9 +9550,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：配管／B：燃焼室／C：落成」\nが正しい内容だよ。",
     "officialExplanation": "A：配管／B：燃焼室／C：落成",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_37_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_38",
@@ -9652,9 +9574,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：120／B：安全弁」\nが正しい内容だよ。",
     "officialExplanation": "A：120／B：安全弁",
-    "imagePaths": [
-      "assets/images/figures/B2_2023_10_38_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2023_10_39",
@@ -9918,9 +9838,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「制御量：ボイラー水位／操作量：蒸気量」\nが正しい内容だよ。",
     "officialExplanation": "制御量：ボイラー水位／操作量：蒸気量",
-    "imagePaths": [
-      "assets/images/figures/B2_2024_04_09_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2024_04_10",
@@ -10472,9 +10390,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：壁／Ｂ：側部／Ｃ：0.45」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：壁／Ｂ：側部／Ｃ：0.45",
-    "imagePaths": [
-      "assets/images/figures/B2_2024_04_32_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2024_04_33",
@@ -10546,9 +10462,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ：作業主任者／Ｂ：資格／Ｃ：氏名」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：作業主任者／Ｂ：資格／Ｃ：氏名",
-    "imagePaths": [
-      "assets/images/figures/B2_2024_04_35_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2024_04_36",
@@ -11364,9 +11278,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「A：単位容積／B：発生熱量／C：200〜1200」\nが正しい内容だよ。",
     "officialExplanation": "A：単位容積／B：発生熱量／C：200〜1200",
-    "imagePaths": [
-      "assets/images/figures/B2_2024_10_29_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2024_10_30",
@@ -11510,9 +11422,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：１か月／Ｂ：自動制御装置／Ｃ：附属装置及び附属品」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：１か月／Ｂ：自動制御装置／Ｃ：附属装置及び附属品",
-    "imagePaths": [
-      "assets/images/figures/B2_2024_10_35_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2024_10_36",
@@ -11584,9 +11494,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「A：120／B：鋼製／C：安全弁」\nが正しい内容だよ。",
     "officialExplanation": "A：120／B：鋼製／C：安全弁",
-    "imagePaths": [
-      "assets/images/figures/B2_2024_10_38_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2024_10_39",
@@ -11610,9 +11518,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「A：最高使用圧力／B：1.5／C：３」\nが正しい内容だよ。",
     "officialExplanation": "A：最高使用圧力／B：1.5／C：３",
-    "imagePaths": [
-      "assets/images/figures/B2_2024_10_39_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2024_10_40",
@@ -11660,9 +11566,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「Ａ：顕熱／Ｂ：蒸発熱」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：顕熱／Ｂ：蒸発熱",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_04_01_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_04_02",
@@ -12142,9 +12046,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「Ａ：工業／Ｂ：固定炭素」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：工業／Ｂ：固定炭素",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_04_21_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_04_22",
@@ -12168,9 +12070,7 @@
     "correctIndex": 4,
     "aiExplanation": "正解は5番だよ。\n「Ａ：蒸気／Ｂ：引火点／Ｃ：低い」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：蒸気／Ｂ：引火点／Ｃ：低い",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_04_22_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_04_23",
@@ -12266,10 +12166,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：貯蔵タンク／Ｂ：噴燃ポンプ／Ｃ：油量調節弁」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：貯蔵タンク／Ｂ：噴燃ポンプ／Ｃ：油量調節弁",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_04_26_T01.png",
-      "assets/images/figures/B2_2025_04_26_F1.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_04_27",
@@ -12461,9 +12358,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ：常用水位／Ｂ：現在水位」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：常用水位／Ｂ：現在水位",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_04_34_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_04_35",
@@ -12607,9 +12502,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：圧力／Ｂ：返り管」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：圧力／Ｂ：返り管",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_04_40_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_10_01",
@@ -12897,9 +12790,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「弁又はコック：水面計とボイラー間の連絡管の弁又はコック／開閉：閉」\nが正しい内容だよ。",
     "officialExplanation": "弁又はコック：水面計とボイラー間の連絡管の弁又はコック／開閉：閉",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_10_12_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_10_13",
@@ -13091,10 +12982,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：処理水量／Ｂ：残留硬度／Ｐ点：貫流点」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：処理水量／Ｂ：残留硬度／Ｐ点：貫流点",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_10_20_T01.png",
-      "assets/images/figures/B2_2025_10_20_F1.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_10_21",
@@ -13118,9 +13006,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：着火温度／Ｂ：酸化／C：平衡」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：着火温度／Ｂ：酸化／C：平衡",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_10_21_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_10_22",
@@ -13384,9 +13270,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：溶接／Ｂ：構造」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：溶接／Ｂ：構造",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_10_32_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_10_33",
@@ -13458,9 +13342,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「Ｂ，Ｃ」\nが正しい内容だよ。",
     "officialExplanation": "Ｂ，Ｃ",
-    "imagePaths": [
-      "assets/images/figures/B2_2025_10_35_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2025_10_36",
@@ -14036,9 +13918,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「薬剤1：亜硫酸ナトリウム／薬剤2：タンニン」\nが正しい内容だよ。",
     "officialExplanation": "薬剤1：亜硫酸ナトリウム／薬剤2：タンニン",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_04_19_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_04_20",
@@ -14254,9 +14134,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ：単位容積／Ｂ：発生熱量／Ｃ：炉筒煙管ボイラー」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：単位容積／Ｂ：発生熱量／Ｃ：炉筒煙管ボイラー",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_04_28_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_04_29",
@@ -14376,9 +14254,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ：３／Ｂ：専用の建物／Ｃ：障壁」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：３／Ｂ：専用の建物／Ｃ：障壁",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_04_33_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_04_34",
@@ -14570,9 +14446,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：熱伝導／Ｂ：熱貫流／Ｃ：熱伝達」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：熱伝導／Ｂ：熱貫流／Ｃ：熱伝達",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_10_01_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_10_02",
@@ -14764,9 +14638,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「機器：蒸気圧力制限器／構成（関連）部分：比例帯設定ねじ」\nが正しい内容だよ。",
     "officialExplanation": "機器：蒸気圧力制限器／構成（関連）部分：比例帯設定ねじ",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_10_09_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_10_10",
@@ -15174,9 +15046,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：ファン／Ｂ：圧力噴霧／Ｃ：オンオフ」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：ファン／Ｂ：圧力噴霧／Ｃ：オンオフ",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_10_26_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_10_27",
@@ -15248,9 +15118,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ：単位容積／Ｂ：発生熱量／Ｃ：油・ガス」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：単位容積／Ｂ：発生熱量／Ｃ：油・ガス",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_10_29_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_10_30",
@@ -15394,9 +15262,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「A：１か月／B：燃焼装置／C：自動制御装置」\nが正しい内容だよ。",
     "officialExplanation": "A：１か月／B：燃焼装置／C：自動制御装置",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_10_35_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_10_36",
@@ -15492,9 +15358,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「Ａ：水／Ｂ：最低／Ｃ：上」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：水／Ｂ：最低／Ｃ：上",
-    "imagePaths": [
-      "assets/images/figures/B2_2026_10_39_T01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv2_B2_2026_10_40",

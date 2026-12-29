@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/zen_tokens.dart';
 import '../../data/models/quiz_question.dart';
+import '../../data/services/ad_service.dart';
 import '../../data/services/diagnosis_service.dart';
+import '../../providers/app_state.dart';
 import '../../providers/quiz_session_provider.dart';
 import '../../widgets/zen_widgets.dart';
 import 'mock_exam_result_screen.dart';
@@ -72,15 +74,26 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
     _timer?.cancel();
     final quiz = context.read<QuizSessionProvider>();
     final result = await quiz.completeSession();
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => MockExamResultScreen(
-          score: result.score,
-          timeUp: timeUp,
+    final hasFullAccess = mounted ? context.read<AppState>().hasFullAccess : true;
+
+    void goToResult() {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => MockExamResultScreen(
+            score: result.score,
+            timeUp: timeUp,
+          ),
         ),
-      ),
-    );
+      );
+    }
+
+    if (!hasFullAccess) {
+      // 無料版ユーザーのみ、模試を採点する節目でインタースティシャル広告を表示する。
+      AdService.instance.showInterstitialAd(onDismissed: goToResult);
+    } else {
+      goToResult();
+    }
   }
 
   Future<void> _confirmSubmit() async {

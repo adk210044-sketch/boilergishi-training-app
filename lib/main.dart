@@ -24,8 +24,10 @@ void main() async {
   }
   // 日本語日付フォーマット (DateFormat('...', 'ja_JP')) を使うために必須
   await initializeDateFormatting('ja_JP');
-  // 無料版ユーザー向けバナー広告の初期化 (Web platformではno-op)
+  // 無料版ユーザー向け広告の初期化 (Web platformではno-op)
   await AdService.instance.init();
+  // 1日分の問題を解き終えた節目で表示するインタースティシャル広告を事前ロード
+  AdService.instance.preloadInterstitialAd();
   runApp(const ZenHabitApp());
 }
 

@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/zen_tokens.dart';
 import '../../data/models/quiz_question.dart';
+import '../../data/services/ad_service.dart';
+import '../../providers/app_state.dart';
 import '../../providers/quiz_session_provider.dart';
 import '../../widgets/zen_widgets.dart';
 import 'question_review_sheet.dart';
@@ -314,7 +316,11 @@ class FeedbackScreen extends StatelessWidget {
                       if (isLast) {
                         try {
                           final result = await quiz.completeSession();
-                          if (context.mounted) {
+                          final hasFullAccess = context.mounted
+                              ? context.read<AppState>().hasFullAccess
+                              : true;
+                          void goToResult() {
+                            if (!context.mounted) return;
                             Navigator.of(context).pushReplacement(
                               MaterialPageRoute(
                                 builder: (_) => ResultScreen(
@@ -323,6 +329,16 @@ class FeedbackScreen extends StatelessWidget {
                                 ),
                               ),
                             );
+                          }
+
+                          if (!hasFullAccess) {
+                            // 無料版ユーザーのみ、1日分の問題を解き終えた節目で
+                            // インタースティシャル広告を表示する (有料版には表示しない)。
+                            AdService.instance.showInterstitialAd(
+                              onDismissed: goToResult,
+                            );
+                          } else {
+                            goToResult();
                           }
                         } catch (e) {
                           if (kDebugMode) {

@@ -69,6 +69,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '42894654335',
     projectId: 'hygienecoach-nine',
     storageBucket: 'hygienecoach-nine.firebasestorage.app',
-    iosBundleId: 'com.dailyexamsprint.exam',
+    iosBundleId: 'com.boilergishi.training',
   );
 }

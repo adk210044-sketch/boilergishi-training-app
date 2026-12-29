@@ -10,7 +10,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.boilergishi.training
       vars:
-        APP_STORE_APPLE_ID: 0 # App Store Connect 側のアプリ作成後、Apple IDの数値に差し替えてください
+        APP_STORE_APPLE_ID: 6853602573 # ボイラー技士試験_1日8問 (com.boilergishi.training)
         BUNDLE_ID: "com.boilergishi.training"
       flutter: stable
       xcode: latest

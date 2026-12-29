@@ -56,7 +56,7 @@ class OnbWelcomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     const Text(
-                      'ボイラー技士の過去問を、通勤の 5分で。\n迷わず、選ばず、リズムで解く。',
+                      '1週間で、試験1回分を仕上げる。\n過去問の繰り返しで、記憶に定着。',
                       style: TextStyle(
                         fontSize: 14,
                         color: ZenColors.inkSub,

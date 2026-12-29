@@ -56,7 +56,7 @@ class OnbWelcomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     const Text(
-                      '1週間で、試験1回分を仕上げる。\n過去問の繰り返しで、記憶に定着。',
+                      '1週間で、過去問1回分。\n繰り返すたびに、記憶が定着。',
                       style: TextStyle(
                         fontSize: 14,
                         color: ZenColors.inkSub,
@@ -64,7 +64,7 @@ class OnbWelcomeScreen extends StatelessWidget {
                       ),
                     ),
                     const Text(
-                      'それだけで、合格に近づく設計です。',
+                      '合格までの道筋を、1週間単位で設計。',
                       style: TextStyle(
                         fontSize: 14,
                         color: ZenColors.inkMute,

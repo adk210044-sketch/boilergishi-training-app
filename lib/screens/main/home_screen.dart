@@ -1,0 +1,807 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme/zen_tokens.dart';
+import '../../data/database/app_database.dart';
+import '../../providers/app_state.dart';
+import '../../providers/quiz_session_provider.dart';
+import '../../widgets/ad_banner_widget.dart';
+import '../../widgets/enso_circle.dart';
+import '../../widgets/zen_widgets.dart';
+import '../commerce/exam_selector_screen.dart';
+import '../commerce/mock_exam_selector_screen.dart';
+import '../commerce/paywall_screen.dart';
+import '../quiz/question_screen.dart';
+import 'calendar_screen.dart';
+import 'next_exam_prompt_screen.dart';
+import 'pass_diagnosis_screen.dart';
+import 'review_screen.dart';
+import 'settings_screen.dart';
+import 'review_day_home_screen.dart';
+
+/// Home (ZenHome) — 1タップで「今日の9問」を開始
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  ExamSession? _currentSession;
+  Map<int, int> _dayScores = {};
+  List<int> _todayScores = [];
+  bool _loading = true;
+  bool _howOpen = false;
+  bool _hasResumableDraft = false;
+  bool _showNextExamPrompt = false;
+  bool _freeQuotaExhausted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    final appState = context.read<AppState>();
+    final quiz = context.read<QuizSessionProvider>();
+    ExamSession? session;
+    final currentId = appState.settings?.currentSessionId;
+
+    if (currentId != null) {
+      session = await appState.examRepo.getSession(currentId);
+    }
+
+    if (session == null) {
+      // 直近試験 (isLatest かつ examType一致) から自動選択
+      final all = await appState.examRepo.getAllSessions();
+      final candidates =
+          all
+              .where((s) => s.examType == appState.examType && s.isLatest)
+              .toList()
+            ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      if (candidates.isNotEmpty) {
+        session = candidates.first;
+        await appState.setCurrentSession(session.id);
+      }
+    }
+
+    // 日付が変わっていれば、クイズを開始する前でもここで day を進めておく
+    // (ホーム画面を開いただけで「今日のDay」が正しく表示されるようにするため)。
+    if (session != null) {
+      session = await appState.examRepo.ensureDayProgress(session);
+    }
+
+    // 完走済み(Day7まで終えた)セッションで、かつ完走後に暦日が変わっている
+    // (=2週目の初日=「Day8」)場合は、通常のホーム表示の代わりに
+    // 「次の試験へ進む」プロンプトを表示する。
+    final showNextExamPrompt = session != null
+        ? await appState.examRepo.isNextExamPromptDue(session)
+        : false;
+
+    // 無料枠(フルアクセスなし)のユーザーが、解放されている試験回を
+    // すべて完走したかどうか (= 無料で使える最後の試験回を完走したタイミング)。
+    // この場合、次の試験へ進むプロンプトに能動的なPaywall誘導を追加する (提案2A)。
+    var freeQuotaExhausted = false;
+    if (showNextExamPrompt && !appState.hasFullAccess) {
+      final all = await appState.examRepo.getAllSessions();
+      final freeSessions = all
+          .where((s) => s.examType == appState.examType && s.isLatest)
+          .toList();
+      freeQuotaExhausted =
+          freeSessions.isNotEmpty &&
+          freeSessions.every((s) => s.status == 'completed');
+    }
+
+    final dayScores = session != null
+        ? await appState.examRepo.getBestScoresByDay(session.id)
+        : <int, int>{};
+    final todayScores = session != null
+        ? await appState.examRepo.getTodayAttemptScores(session.id)
+        : <int>[];
+
+    // 中断していた「今日の9問」の下書きが、現在のセッション・Dayに
+    // 対応するものであれば再開ボタンを表示する。
+    bool hasDraft = false;
+    if (session != null) {
+      final expectedDay = session.day == 0 ? 1 : session.day;
+      hasDraft = await quiz.hasResumableDailyDraft(
+        examSessionId: session.id,
+        expectedDay: expectedDay,
+      );
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _currentSession = session;
+      _dayScores = dayScores;
+      _todayScores = todayScores;
+      _hasResumableDraft = hasDraft;
+      _showNextExamPrompt = showNextExamPrompt;
+      _freeQuotaExhausted = freeQuotaExhausted;
+      _loading = false;
+    });
+  }
+
+  void _onTabTap(String key) {
+    if (key == 'home') return;
+    Widget screen;
+    switch (key) {
+      case 'calendar':
+        screen = const CalendarScreen();
+        break;
+      case 'review':
+        screen = const ReviewScreen();
+        break;
+      case 'settings':
+        screen = const SettingsScreen();
+        break;
+      default:
+        return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+
+  Future<void> _startToday() async {
+    final session = _currentSession;
+    if (session == null) return;
+
+    final quiz = context.read<QuizSessionProvider>();
+    if (_hasResumableDraft) {
+      await quiz.resumeDaily(session.id);
+    } else {
+      await quiz.startDaily(session.id);
+    }
+    if (!mounted) return;
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const QuestionScreen()));
+    _load();
+  }
+
+  /// おかわり機能 (有料版限定): Day1-5の中から好きな回を選んで解き直せる。
+  /// (Day6,7は弱点復習専用のため選択肢に出さない)
+  /// 未購入ユーザーがタップした場合は購入誘導 (Paywall) を表示する。
+  Future<void> _advanceEarly() async {
+    final session = _currentSession;
+    if (session == null) return;
+    final appState = context.read<AppState>();
+
+    if (!appState.hasFullAccess) {
+      // 未購入 & トライアル対象外: 購入誘導としてPaywallへ
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
+      if (!mounted) return;
+      await _load();
+      return;
+    }
+
+    // 購入済み or トライアル中: この試験回の Day1-5 (過去・未来問わず全て) から選んで解ける
+    final availableDays = List.generate(5, (i) => i + 1);
+
+    final selectedDay = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: ZenColors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'おかわり · どの回を解く?',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'この試験回のDay1〜5から好きな回を選んで、\n(未挑戦の回も含めて)いつでも解けます。',
+              style: TextStyle(
+                fontSize: 12,
+                color: ZenColors.inkSub,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: availableDays.map((d) {
+                  final score = _dayScores[d];
+                  return GestureDetector(
+                    onTap: () => Navigator.of(context).pop(d),
+                    child: Container(
+                      width: 64,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: ZenColors.accentSoft,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: ZenColors.accent, width: 1),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            'Day$d',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: ZenColors.accentDeep,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            score != null ? '$score%' : '-',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: ZenColors.inkSub,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(
+              'キャンセル',
+              style: TextStyle(color: ZenColors.inkMute),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (selectedDay == null) return;
+    if (!mounted) return;
+
+    final quiz = context.read<QuizSessionProvider>();
+    await quiz.startReplay(examSessionId: session.id, replayDay: selectedDay);
+    if (!mounted) return;
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const QuestionScreen()));
+    _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(
+        backgroundColor: ZenColors.bg,
+        body: Center(child: CircularProgressIndicator(color: ZenColors.accent)),
+      );
+    }
+
+    final session = _currentSession;
+    if (session == null) {
+      return Scaffold(
+        backgroundColor: ZenColors.bg,
+        body: const SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: Text(
+                '問題データを準備中です。しばらくお待ちください。',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: ZenColors.inkSub),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // 2週目の初日 (Day8相当): 完走済みセッションで暦日が変わっている場合は
+    // 「次の試験へ進む」プロンプトを表示し、ユーザーに次の試験回を選ばせる。
+    if (_showNextExamPrompt) {
+      return NextExamPromptScreen(
+        session: session,
+        onReload: _load,
+        showUpgradePrompt: _freeQuotaExhausted,
+      );
+    }
+
+    final day = session.day == 0 ? 1 : session.day;
+
+    // Day 6-7 は復習日専用ホームへ
+    if (day >= 6 && session.status != 'completed') {
+      return ReviewDayHomeScreen(session: session, onReload: _load);
+    }
+
+    final today = DateTime.now();
+    final dateStr = DateFormat('M月d日 E', 'ja_JP').format(today);
+    final dailyN = context.read<AppState>().dailyQuestionCount;
+
+    return Scaffold(
+      backgroundColor: ZenColors.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _safeDailyLabel(dateStr),
+                                style: ZenText.kicker(letterSpacing: 3.0),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '今日も、$dailyN問だけ。',
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w400,
+                                  color: ZenColors.ink,
+                                ),
+                              ),
+                            ],
+                          ),
+                          GestureDetector(
+                            onTap: () => _onTabTap('settings'),
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: ZenColors.line,
+                                  width: 0.5,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.settings_outlined,
+                                size: 18,
+                                color: ZenColors.inkSub,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Week progress
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              GestureDetector(
+                                onTap: () =>
+                                    setState(() => _howOpen = !_howOpen),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'WEEK 1  ·  DAY $day / 7',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        letterSpacing: 1.6,
+                                        color: ZenColors.inkSub,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    AnimatedRotation(
+                                      turns: _howOpen ? 0.5 : 0,
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
+                                      child: const Icon(
+                                        Icons.expand_more,
+                                        size: 14,
+                                        color: ZenColors.accent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              ZenTextLink(
+                                label: '試験を選ぶ',
+                                color: ZenColors.accent,
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const ExamSelectorScreen(),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          ProgressDotsRow(current: day, hanamaruDays: const []),
+                          if (_howOpen)
+                            Container(
+                              margin: const EdgeInsets.only(top: 14),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: ZenColors.card,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: ZenColors.line),
+                              ),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: List.generate(7, (i) {
+                                      final d = i + 1;
+                                      return Container(
+                                        margin: const EdgeInsets.symmetric(
+                                          horizontal: 3,
+                                        ),
+                                        width: 20,
+                                        height: 20,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: d >= 6
+                                              ? ZenColors.gold
+                                              : ZenColors.accent,
+                                        ),
+                                        child: Text(
+                                          '$d',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  RichText(
+                                    textAlign: TextAlign.center,
+                                    text: const TextSpan(
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: ZenColors.ink,
+                                        height: 1.75,
+                                      ),
+                                      children: [
+                                        TextSpan(
+                                          text: 'Day 1-5',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: ZenColors.accent,
+                                          ),
+                                        ),
+                                        TextSpan(text: ' は新しい問題 · '),
+                                        TextSpan(
+                                          text: 'Day 6-7',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: ZenColors.gold,
+                                          ),
+                                        ),
+                                        TextSpan(text: ' は弱点復習'),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    '1週間で、試験1回分を完走します。',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: ZenColors.inkMute,
+                                      height: 1.7,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    // Hero card
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+                      child: GestureDetector(
+                        onTap: _startToday,
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(26, 28, 26, 24),
+                          decoration: BoxDecoration(
+                            color: ZenColors.card,
+                            borderRadius: BorderRadius.circular(
+                              ZenColors.radiusCard,
+                            ),
+                            boxShadow: ZenShadows.card,
+                          ),
+                          child: Stack(
+                            children: [
+                              Positioned(
+                                right: -70,
+                                top: -80,
+                                child: Opacity(
+                                  opacity: 0.18,
+                                  child: const EnsoCircle(
+                                    size: 220,
+                                    color: ZenColors.accent,
+                                    strokeBase: 6,
+                                  ),
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        _hasResumableDraft
+                                            ? '中断中 · 続きから再開'
+                                            : '本日 · ${session.attempt + 1}回目の挑戦',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: ZenColors.inkSub,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      ),
+                                      const Text(
+                                        '約 5 分',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: ZenColors.inkMute,
+                                          letterSpacing: 1.3,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.baseline,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      Text(
+                                        '$dailyN',
+                                        style: ZenText.bigNumber(),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const Text(
+                                        '問',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          color: ZenColors.inkSub,
+                                          fontWeight: FontWeight.w300,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 20),
+                                  ZenPrimaryButton(
+                                    label: _hasResumableDraft
+                                        ? '続きから再開する'
+                                        : '今日の $dailyN問 をはじめる',
+                                    onPressed: _startToday,
+                                  ),
+                                  Builder(
+                                    builder: (context) {
+                                      final purchased = context
+                                          .watch<AppState>()
+                                          .hasFullAccess;
+                                      return Column(
+                                        children: [
+                                          const SizedBox(height: 10),
+                                          GestureDetector(
+                                            onTap: _advanceEarly,
+                                            child: Container(
+                                              width: double.infinity,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 12,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: purchased
+                                                    ? ZenColors.accentSoft
+                                                    : ZenColors.bgSub,
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      ZenColors.radiusBtn,
+                                                    ),
+                                                border: purchased
+                                                    ? null
+                                                    : Border.all(
+                                                        color: ZenColors.line,
+                                                      ),
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(
+                                                    purchased
+                                                        ? Icons.replay
+                                                        : Icons.lock_outline,
+                                                    size: 15,
+                                                    color: purchased
+                                                        ? ZenColors.accentDeep
+                                                        : ZenColors.inkMute,
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Flexible(
+                                                    child: Text(
+                                                      purchased
+                                                          ? 'おかわり · 好きな回を解く'
+                                                          : 'おかわり · Day1〜5の好きな回',
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        color: purchased
+                                                            ? ZenColors
+                                                                  .accentDeep
+                                                            : ZenColors.inkMute,
+                                                        letterSpacing: 0.4,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    '前回 · ${session.avgScore ?? '-'} / 100',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: ZenColors.inkMute,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    // 模試試験・合格可能性診断への導線
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _ToolLinkCard(
+                              icon: Icons.timer_outlined,
+                              label: '模試試験',
+                              locked: !context.watch<AppState>().hasFullAccess,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      const MockExamSelectorScreen(),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _ToolLinkCard(
+                              icon: Icons.query_stats,
+                              label: '合格可能性診断',
+                              locked: !context.watch<AppState>().hasFullAccess,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const PassDiagnosisScreen(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Today's attempts history
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                      child: TodayAttemptsRow(
+                        examLabel: session.label,
+                        scores: _todayScores,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const AdBannerWidget(),
+            ZenBottomTab(active: 'home', onTap: _onTabTap),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _safeDailyLabel(String dateStr) {
+    final n = context.read<AppState>().dailyQuestionCount;
+    return 'DAILY $n  ·  $dateStr';
+  }
+}
+
+/// ホーム画面下部の「模試試験」「合格可能性診断」への導線カード。
+class _ToolLinkCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool locked;
+  final VoidCallback onTap;
+
+  const _ToolLinkCard({
+    required this.icon,
+    required this.label,
+    required this.locked,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        decoration: BoxDecoration(
+          color: ZenColors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: ZenColors.line),
+        ),
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(icon, size: 20, color: ZenColors.accent),
+                if (locked)
+                  const Positioned(
+                    right: -6,
+                    top: -4,
+                    child: Icon(
+                      Icons.lock,
+                      size: 11,
+                      color: ZenColors.inkMute,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: ZenColors.ink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

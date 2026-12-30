@@ -1,6 +1,96 @@
 # App Store 審査メモ (App Review Information)
 
-このファイルの内容を、App Store Connect の
+このファイルには2種類のメモを収録しています。
+
+1. **アプリ本体の審査メモ** — 「配信」→ バージョン情報 →
+   「App Review Information」の **メモ (Notes)** 欄に貼り付ける
+2. **月額プラン(サブスクリプション)単体の審査メモ** — 「アプリ内課金」→
+   「月額プラン」→「審査に関する情報」の **審査メモ (オプション)** 欄に貼り付ける
+   (このページは課金アイテムを「審査用に追加」する際に表示される画面)
+
+---
+
+## 2. 月額プラン(サブスクリプション)単体の審査メモ
+
+「月額プラン」の「審査に関する情報」セクションにある
+**審査メモ (オプション)** 欄には、以下をそのまま貼り付けてください。
+(スクリーンショット欄は、購入画面(Paywall)のスクリーンショットを
+アップロードしてください。)
+
+### 日本語
+
+```
+【商品概要】
+製品ID: boiler_unlock_all_exams_monthly
+価格: ¥480 / 月(自動更新サブスクリプション、期間1か月)
+
+この商品を購入すると、国家資格「ボイラー技士」試験対策アプリ
+「ボイラー技士合格トレーニング」の以下の機能が、サブスクリプション
+継続中は無制限に利用できるようになります。
+・全14回分の過去問(1級6回・2級10回)への無制限アクセス
+・模試試験モード(本番同様の制限時間・全問構成での演習)
+・合格可能性診断(科目別正答率に基づく合否予測)
+・苦手復習の無制限利用
+・「おかわり」機能(過去のDayを選んで解き直し)
+・広告の非表示
+
+【レビュー方法について】
+本アプリはログイン・アカウント登録が不要で、インストール後すぐに
+全画面をご確認いただけます。また、新規インストールから7日間は
+購入せずに同等の全機能を試用できるトライアル期間を設けているため、
+レビュー担当者様は課金せずにこのサブスクリプションが解放する機能を
+事前にご確認いただくことも可能です。
+購入自体をテストされる場合は、ホーム画面下部の「設定」タブ→
+「購入プラン」から本サブスクリプションの購入ボタンをご利用ください。
+Sandboxテスターアカウントでの購入テストに対応しています。
+
+※本商品とは別に、同じ内容を永続的に解放する買い切りプラン
+(製品ID: boiler_unlock_all_exams, ¥980)も提供しています。
+ユーザーは購入画面でいずれか一方を選択して購入できます。
+```
+
+### English
+
+```
+[Product Overview]
+Product ID: boiler_unlock_all_exams_monthly
+Price: ¥480/month (auto-renewable subscription, 1-month period)
+
+Purchasing this subscription unlocks the following features of
+"Boiler Engineer Exam Training" (ボイラー技士合格トレーニング), a study
+app for Japan's national "Boiler Engineer" licensing exam, for as long
+as the subscription remains active:
+- Unlimited access to all 14 past exam sets (6 for Grade 1, 10 for
+  Grade 2)
+- Mock Exam mode (full-length, timed practice exam matching the real
+  test)
+- Pass-rate diagnosis (predicted pass/fail based on per-subject
+  accuracy)
+- Unlimited "weak points" review mode
+- "Replay" feature (redo any previously completed daily set)
+- Ad removal
+
+[How to Review]
+The app does not require any login or account creation, so every
+screen is accessible immediately after install. In addition, a 7-day
+free trial unlocks the same set of features without any purchase, so
+reviewers can evaluate everything this subscription unlocks before
+making a purchase.
+To test the purchase flow itself, go to the Home screen's bottom
+"Settings" tab -> "Purchase plan" and select this monthly
+subscription. It can be tested with a Sandbox tester account.
+
+Note: a one-time, non-consumable purchase that unlocks the exact same
+features permanently (Product ID: boiler_unlock_all_exams, ¥980) is
+also offered as an alternative. Users choose either option on the
+purchase screen.
+```
+
+---
+
+## 1. アプリ本体の審査メモ
+
+以下の内容を、App Store Connect の
 「配信」→ バージョン情報 →「App Review Information」の
 **メモ (Notes)** 欄にコピーして使用してください。
 

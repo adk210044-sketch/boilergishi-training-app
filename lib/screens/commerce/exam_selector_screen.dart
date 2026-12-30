@@ -636,9 +636,9 @@ class _UpgradeBanner extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    '¥680〜',
-                    style: TextStyle(
+                  Text(
+                    '¥$kOneTimeFallbackYen〜',
+                    style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w300,
                       color: ZenColors.accentDeep,
@@ -650,18 +650,18 @@ class _UpgradeBanner extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 10),
                     color: ZenColors.accent.withValues(alpha: 0.3),
                   ),
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '買い切り、または月額プラン¥380',
-                        style: TextStyle(
+                        '買い切りプラン、または月額プラン¥$kSubscriptionFallbackYen',
+                        style: const TextStyle(
                           fontSize: 11,
                           color: ZenColors.accentDeep,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Text(
+                      const Text(
                         '月額プランではありません',
                         style: TextStyle(
                           fontSize: 10,

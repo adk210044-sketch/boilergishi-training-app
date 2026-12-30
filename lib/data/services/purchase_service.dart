@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-/// 買い切り (非消耗型) 課金の商品ID。¥680。
+/// 買い切りプラン (非消耗型) 課金の商品ID。¥980。
 /// App Store Connect / Google Play Console 側で、この文字列と一致する
 /// 「アプリ内購入商品(Non-Consumable / 買い切り)」を作成しておくこと。
 const String kUnlockAllProductId = 'unlock_all_exams';
 
-/// 月額サブスクリプション課金の商品ID。¥380/月。
+/// 月額サブスクリプション課金の商品ID。¥480/月。
 /// Google Play Console / App Store Connect 側で、この文字列と一致する
 /// 自動更新サブスクリプション商品を作成しておくこと。
 const String kMonthlySubscriptionProductId = 'unlock_all_exams_monthly';
@@ -160,7 +160,8 @@ class PurchaseService {
 
   void _handlePurchaseUpdates(List<PurchaseDetails> purchases) {
     for (final purchase in purchases) {
-      final isSubscription = purchase.productID == kMonthlySubscriptionProductId;
+      final isSubscription =
+          purchase.productID == kMonthlySubscriptionProductId;
       switch (purchase.status) {
         case PurchaseStatus.pending:
           // 支払い承認待ち等。UIでローディング表示する場合はここで通知可能。

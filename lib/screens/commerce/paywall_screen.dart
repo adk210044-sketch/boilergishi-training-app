@@ -9,12 +9,12 @@ import '../main/legal_text_screen.dart';
 import 'purchased_screen.dart';
 
 /// 買い切りプラン固定価格 (ストアから取得できない場合のフォールバック表示用)。
-const int kOneTimeFallbackYen = 680;
+const int kOneTimeFallbackYen = 980;
 
 /// サブスクリプションプラン固定価格 (ストアから取得できない場合のフォールバック表示用)。
-const int kSubscriptionFallbackYen = 380;
+const int kSubscriptionFallbackYen = 480;
 
-/// Paywall (ZenPaywall) — 買い切り¥680 / サブスクリプション¥380(月額) の2プラン提示。
+/// Paywall (ZenPaywall) — 買い切りプラン¥980 / サブスクリプション¥480(月額) の2プラン提示。
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
 
@@ -93,8 +93,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   String get _oneTimePriceLabel =>
-      PurchaseService.instance.oneTimeProduct?.price ??
-      '¥$kOneTimeFallbackYen';
+      PurchaseService.instance.oneTimeProduct?.price ?? '¥$kOneTimeFallbackYen';
 
   String get _subscriptionPriceLabel =>
       PurchaseService.instance.subscriptionProduct?.price ??
@@ -198,7 +197,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         children: [
                           Expanded(
                             child: _PlanCard(
-                              title: '買い切り',
+                              title: '買い切りプラン',
                               price: _oneTimePriceLabel,
                               caption: '一度の購入でずっと使える',
                               selected: _selectedPlan == PurchasePlan.oneTime,
@@ -216,8 +215,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               selected:
                                   _selectedPlan == PurchasePlan.subscription,
                               onTap: () => setState(
-                                () =>
-                                    _selectedPlan = PurchasePlan.subscription,
+                                () => _selectedPlan = PurchasePlan.subscription,
                               ),
                             ),
                           ),

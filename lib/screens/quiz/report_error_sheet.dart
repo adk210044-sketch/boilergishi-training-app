@@ -5,15 +5,16 @@ import '../../data/models/quiz_question.dart';
 import '../../data/services/error_report_service.dart';
 import '../../widgets/zen_widgets.dart';
 
-/// 解説の誤り報告 (ZenReportError) — カテゴリ選択ボトムシート
+/// 誤り報告 (ZenReportError) — 誤りの場所選択 + 詳しい内容(任意) ボトムシート
 ///
-/// 選択肢:
-///  - 表記ゆれ・誤字
-///  - 情報が古い
-///  - 正解が違う気がする
+/// 誤りの場所:
+///  - 問題文
+///  - 選択肢
+///  - 正解
 ///  - その他
 ///
-/// ユーザーのメールアドレス等は収集せず、Firestoreへ直接送信する。
+/// 詳しい内容は自由記述(任意)。
+/// ユーザーのメールアドレス等は収集せず、Googleフォームへ直接送信する。
 Future<void> showReportErrorSheet(
   BuildContext context, {
   required QuizQuestion question,
@@ -40,25 +41,35 @@ class _ReportErrorSheetContent extends StatefulWidget {
 enum _SheetStatus { selecting, sending, sent, error }
 
 class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
-  static const categories = [
-    ('表記ゆれ・誤字', Icons.spellcheck),
-    ('情報が古い', Icons.update),
-    ('正解が違う気がする', Icons.help_outline),
+  static const locations = [
+    ('問題文', Icons.description_outlined),
+    ('選択肢', Icons.list_alt_outlined),
+    ('正解', Icons.help_outline),
     ('その他', Icons.chat_bubble_outline),
   ];
 
-  _SheetStatus _status = _SheetStatus.selecting;
-  String? _selected;
+  final TextEditingController _detailController = TextEditingController();
+  final TextEditingController _choiceNumberController = TextEditingController();
 
-  Future<void> _send(String category) async {
-    setState(() {
-      _selected = category;
-      _status = _SheetStatus.sending;
-    });
+  _SheetStatus _status = _SheetStatus.selecting;
+  String? _selectedLocation;
+
+  @override
+  void dispose() {
+    _detailController.dispose();
+    _choiceNumberController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (_selectedLocation == null) return;
+    setState(() => _status = _SheetStatus.sending);
     try {
       await ErrorReportService.instance.submitReport(
         question: widget.question,
-        category: category,
+        errorLocation: _selectedLocation!,
+        detail: _detailController.text,
+        choiceNumber: _choiceNumberController.text,
       );
       if (mounted) setState(() => _status = _SheetStatus.sent);
     } catch (_) {
@@ -81,23 +92,25 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
       ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 20),
-                decoration: BoxDecoration(
-                  color: ZenColors.line,
-                  borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: BoxDecoration(
+                    color: ZenColors.line,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            _buildBody(),
-          ],
+              _buildBody(),
+            ],
+          ),
         ),
       ),
     );
@@ -117,11 +130,7 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
                 shape: BoxShape.circle,
                 color: ZenColors.accentSoft,
               ),
-              child: const Icon(
-                Icons.check,
-                size: 34,
-                color: ZenColors.accent,
-              ),
+              child: const Icon(Icons.check, size: 34, color: ZenColors.accent),
             ),
             const SizedBox(height: 16),
             const Text(
@@ -201,10 +210,7 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
               ),
             ),
             const SizedBox(height: 24),
-            ZenPrimaryButton(
-              label: 'もう一度送信する',
-              onPressed: () => _send(_selected!),
-            ),
+            ZenPrimaryButton(label: 'もう一度送信する', onPressed: _send),
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
@@ -240,7 +246,7 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '解説に誤りを見つけましたか？',
+              '誤りを見つけましたか？',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
@@ -250,49 +256,141 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
             ),
             const SizedBox(height: 6),
             const Text(
-              '当てはまる項目を選んでください。\nメールアドレス等の情報は収集されません。',
+              'どこに誤りがあったか選んでください。\nメールアドレス等の情報は収集されません。',
               style: TextStyle(
                 fontSize: 12,
                 color: ZenColors.inkSub,
                 height: 1.6,
               ),
             ),
-            const SizedBox(height: 20),
-            ...categories.map(
-              (c) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: OutlinedButton(
-                    onPressed: () => _send(c.$1),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: ZenColors.line),
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          ZenColors.radiusBtn,
-                        ),
+            const SizedBox(height: 16),
+            Text('誤りの場所', style: ZenText.kicker(letterSpacing: 1.2)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: locations.map((loc) {
+                final selected = _selectedLocation == loc.$1;
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedLocation = loc.$1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected ? ZenColors.accentSoft : ZenColors.bg,
+                      borderRadius: BorderRadius.circular(ZenColors.radiusBtn),
+                      border: Border.all(
+                        color: selected ? ZenColors.accent : ZenColors.line,
+                        width: selected ? 1.5 : 1,
                       ),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(c.$2, size: 18, color: ZenColors.accentDeep),
-                        const SizedBox(width: 12),
+                        Icon(
+                          loc.$2,
+                          size: 16,
+                          color: selected
+                              ? ZenColors.accentDeep
+                              : ZenColors.inkSub,
+                        ),
+                        const SizedBox(width: 6),
                         Text(
-                          c.$1,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: ZenColors.ink,
+                          loc.$1,
+                          style: TextStyle(
+                            fontSize: 13,
                             fontWeight: FontWeight.w500,
+                            color: selected
+                                ? ZenColors.accentDeep
+                                : ZenColors.ink,
                           ),
                         ),
                       ],
                     ),
                   ),
+                );
+              }).toList(),
+            ),
+            if (_selectedLocation == '選択肢') ...[
+              const SizedBox(height: 16),
+              Text(
+                '誤りがあった選択肢の番号(任意)',
+                style: ZenText.kicker(letterSpacing: 1.2),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _choiceNumberController,
+                keyboardType: TextInputType.number,
+                maxLength: 2,
+                decoration: InputDecoration(
+                  counterText: '',
+                  hintText: '例: 3',
+                  hintStyle: const TextStyle(
+                    fontSize: 13,
+                    color: ZenColors.inkMute,
+                  ),
+                  filled: true,
+                  fillColor: ZenColors.bg,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(ZenColors.radiusBtn),
+                    borderSide: const BorderSide(color: ZenColors.line),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(ZenColors.radiusBtn),
+                    borderSide: const BorderSide(color: ZenColors.line),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(ZenColors.radiusBtn),
+                    borderSide: const BorderSide(color: ZenColors.accent),
+                  ),
+                ),
+                style: const TextStyle(fontSize: 14, color: ZenColors.ink),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Text('詳しい内容(任意)', style: ZenText.kicker(letterSpacing: 1.2)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _detailController,
+              maxLines: 3,
+              maxLength: 500,
+              decoration: InputDecoration(
+                hintText: 'どのように間違っていたか、具体的に教えてください',
+                hintStyle: const TextStyle(
+                  fontSize: 13,
+                  color: ZenColors.inkMute,
+                ),
+                filled: true,
+                fillColor: ZenColors.bg,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(ZenColors.radiusBtn),
+                  borderSide: const BorderSide(color: ZenColors.line),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(ZenColors.radiusBtn),
+                  borderSide: const BorderSide(color: ZenColors.line),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(ZenColors.radiusBtn),
+                  borderSide: const BorderSide(color: ZenColors.accent),
                 ),
               ),
+              style: const TextStyle(fontSize: 14, color: ZenColors.ink),
+            ),
+            const SizedBox(height: 20),
+            ZenPrimaryButton(
+              label: '送信する',
+              onPressed: _selectedLocation == null ? null : _send,
             ),
             const SizedBox(height: 4),
             Center(

@@ -231,8 +231,7 @@ class _ExplanationScreenState extends State<ExplanationScreen> {
                     ),
                     const SizedBox(height: 4),
                     GestureDetector(
-                      onTap: () =>
-                          showReportErrorSheet(context, question: q),
+                      onTap: () => showReportErrorSheet(context, question: q),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: Row(
@@ -245,7 +244,7 @@ class _ExplanationScreenState extends State<ExplanationScreen> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              '解説に誤りを見つけた',
+                              '誤りを見つけた',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: ZenColors.inkMute,

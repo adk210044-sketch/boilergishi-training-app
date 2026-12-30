@@ -8,7 +8,6 @@ import '../../data/services/ad_service.dart';
 import '../../providers/app_state.dart';
 import '../../providers/quiz_session_provider.dart';
 import '../../widgets/zen_widgets.dart';
-import 'question_review_sheet.dart';
 import 'question_screen.dart';
 import 'quit_confirm_sheet.dart';
 import 'report_error_sheet.dart';
@@ -195,39 +194,6 @@ class FeedbackScreen extends StatelessWidget {
                           color: ZenColors.accentDeep,
                           bg: ZenColors.accentSoft,
                         ),
-                        const SizedBox(height: 4),
-                        GestureDetector(
-                          onTap: () => showQuestionReviewSheet(
-                            context,
-                            q: q,
-                            qNo: qNo,
-                            totalQ: total,
-                            chosen: chosenIndex,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.menu_book_outlined,
-                                  size: 14,
-                                  color: ZenColors.inkSub,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '問題文を見直す',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: ZenColors.inkSub,
-                                    letterSpacing: 0.8,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                         const SizedBox(height: 10),
                         TweenAnimationBuilder<double>(
                           tween: Tween(begin: 0, end: 1),
@@ -289,7 +255,7 @@ class FeedbackScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  '解説に誤りを見つけた',
+                                  '誤りを見つけた',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: ZenColors.inkMute,

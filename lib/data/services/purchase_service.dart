@@ -13,7 +13,11 @@ const String kUnlockAllProductId = 'boiler_unlock_all_exams';
 /// 月額サブスクリプション課金の商品ID。¥480/月。
 /// Google Play Console / App Store Connect 側で、この文字列と一致する
 /// 自動更新サブスクリプション商品を作成しておくこと。
-const String kMonthlySubscriptionProductId = 'unlock_all_exams_monthly';
+/// (旧ID 'unlock_all_exams_monthly' は一度ドル表記の不具合のため削除し、
+///  App Store Connect 上では 'boiler_unlock_all_exams_monthly' として
+///  作成し直した)
+const String kMonthlySubscriptionProductId =
+    'boiler_unlock_all_exams_monthly';
 
 /// 購入プランの種別。
 enum PurchasePlan { oneTime, subscription }

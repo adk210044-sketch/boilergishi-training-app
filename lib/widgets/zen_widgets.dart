@@ -10,44 +10,240 @@ class QuestionFigureImages extends StatelessWidget {
 
   const QuestionFigureImages({super.key, required this.imagePaths});
 
+  void _openZoomViewer(BuildContext context, int initialIndex) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: Colors.black87,
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return FadeTransition(
+            opacity: animation,
+            child: _FigureImageZoomViewer(
+              imagePaths: imagePaths,
+              initialIndex: initialIndex,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (imagePaths.isEmpty) return const SizedBox.shrink();
     return Column(
-      children: imagePaths.map((path) {
+      children: imagePaths.asMap().entries.map((entry) {
+        final index = entry.key;
+        final path = entry.value;
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: ZenColors.card,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: ZenColors.line),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Image.asset(
-                path,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    height: 80,
-                    alignment: Alignment.center,
-                    child: const Text(
-                      '図表を読み込めませんでした',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: ZenColors.inkMute,
-                      ),
+          child: Stack(
+            children: [
+              GestureDetector(
+                onTap: () => _openZoomViewer(context, index),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: ZenColors.card,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: ZenColors.line),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.asset(
+                      path,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 80,
+                          alignment: Alignment.center,
+                          child: const Text(
+                            '図表を読み込めませんでした',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: ZenColors.inkMute,
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
-            ),
+              // タップで拡大できることを示すアイコン (右下に控えめに配置)
+              Positioned(
+                right: 16,
+                bottom: 6,
+                child: IgnorePointer(
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(
+                      Icons.zoom_in,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       }).toList(),
+    );
+  }
+}
+
+/// 図表画像のフルスクリーーン拡大ビューア。
+/// ピンチズーム・ダブルタップズーム・スワイプ/タップで閉じる操作に対応。
+/// 複数画像がある場合は左右スワイプで切り替えられる。
+class _FigureImageZoomViewer extends StatefulWidget {
+  final List<String> imagePaths;
+  final int initialIndex;
+
+  const _FigureImageZoomViewer({
+    required this.imagePaths,
+    required this.initialIndex,
+  });
+
+  @override
+  State<_FigureImageZoomViewer> createState() => _FigureImageZoomViewerState();
+}
+
+class _FigureImageZoomViewerState extends State<_FigureImageZoomViewer> {
+  late final PageController _pageController;
+  late final List<TransformationController> _transformControllers;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: widget.initialIndex);
+    _transformControllers = List.generate(
+      widget.imagePaths.length,
+      (_) => TransformationController(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    for (final c in _transformControllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _handleDoubleTap(int index, TapDownDetails details) {
+    final controller = _transformControllers[index];
+    const zoomScale = 2.5;
+    if (controller.value != Matrix4.identity()) {
+      controller.value = Matrix4.identity();
+    } else {
+      final position = details.localPosition;
+      controller.value = Matrix4.identity()
+        ..translateByDouble(
+          -position.dx * (zoomScale - 1),
+          -position.dy * (zoomScale - 1),
+          0,
+          1,
+        )
+        ..scaleByDouble(zoomScale, zoomScale, zoomScale, 1);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: widget.imagePaths.length,
+              onPageChanged: (i) => setState(() => _currentIndex = i),
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onDoubleTapDown: (details) =>
+                      _handleDoubleTap(index, details),
+                  onDoubleTap: () {},
+                  child: InteractiveViewer(
+                    transformationController: _transformControllers[index],
+                    minScale: 1.0,
+                    maxScale: 5.0,
+                    child: Center(
+                      child: Image.asset(
+                        widget.imagePaths[index],
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Text(
+                            '図表を読み込めませんでした',
+                            style: TextStyle(color: Colors.white),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            if (widget.imagePaths.length > 1)
+              Positioned(
+                bottom: 16,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      '${_currentIndex + 1} / ${widget.imagePaths.length}',
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                  ),
+                ),
+              ),
+            Positioned(
+              bottom: 16,
+              left: 16,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Text(
+                  'ピンチ/ダブルタップで拡大',
+                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

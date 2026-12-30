@@ -22,7 +22,9 @@ class QuestionImporter {
   /// 履歴:
   ///   1: 初回リリース時点のデータ (ボイラー技士1級/2級 計640問)
   ///   2: 選択肢と内容が重複する表画像(64問分)の imagePaths を削除
-  static const int currentContentVersion = 2;
+  ///   3: 設問文・選択肢と重複する画像(10問分)を追加削除、
+  ///      シーケンス制御の優先回路問題(2問)に欠落していた回路図を追加
+  static const int currentContentVersion = 3;
 
   static int _extractNumberInt(String number) {
     final digits = RegExp(r'[0-9]+').firstMatch(number)?.group(0);

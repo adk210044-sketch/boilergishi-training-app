@@ -671,9 +671,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ，Ｂ」\nが正しい内容だよ。",
     "officialExplanation": "Ａ，Ｂ",
-    "imagePaths": [
-      "assets/images/figures/B1_2021_10_28_V1.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2021_10_29",
@@ -1969,9 +1967,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「40.2MJ/kg」\nが正しい内容だよ。",
     "officialExplanation": "40.2MJ/kg",
-    "imagePaths": [
-      "assets/images/figures/B1_2022_10_02_CT_VIS.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2022_10_03",
@@ -2163,7 +2159,9 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「A：BS₁／B：R₁／C：開／D：BS₂／E：R₂」\nが正しい内容だよ。",
     "officialExplanation": "A：BS₁／B：R₁／C：開／D：BS₂／E：R₂",
-    "imagePaths": []
+    "imagePaths": [
+      "assets/images/figures/B1_2022_10_10_FIG.png"
+    ]
   },
   {
     "id": "q_lv1_B1_2022_10_11",
@@ -3483,9 +3481,7 @@
     "correctIndex": 1,
     "aiExplanation": "正解は2番だよ。\n「1.4m³」\nが正しい内容だよ。",
     "officialExplanation": "1.4m³",
-    "imagePaths": [
-      "assets/images/figures/B1_2023_04_25_V1.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2023_04_26",
@@ -3581,9 +3577,7 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「燃焼用空気に排ガスの一部を混合して燃焼ガスの体積を増し、酸素分圧を下げるとともに燃焼温度を上げ、NOXを低減する。」\nが正しい内容だよ。",
     "officialExplanation": "燃焼用空気に排ガスの一部を混合して燃焼ガスの体積を増し、酸素分圧を下げるとともに燃焼温度を上げ、NOXを低減する。",
-    "imagePaths": [
-      "assets/images/figures/B1_2023_04_29_V1.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2023_04_30",
@@ -3871,9 +3865,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「過熱蒸気は、飽和蒸気を更に加熱し、蒸気温度が飽和温度より高くなったもので、過熱蒸気の温度を同じ圧力の飽和蒸気の温度で除した値を過熱度という。」\nが正しい内容だよ。",
     "officialExplanation": "過熱蒸気は、飽和蒸気を更に加熱し、蒸気温度が飽和温度より高くなったもので、過熱蒸気の温度を同じ圧力の飽和蒸気の温度で除した値を過熱度という。",
-    "imagePaths": [
-      "assets/images/figures/B1_2026_04_01_formula.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2026_04_02",
@@ -3897,9 +3889,7 @@
     "correctIndex": 2,
     "aiExplanation": "正解は3番だよ。\n「42.6ＭJ/kg」\nが正しい内容だよ。",
     "officialExplanation": "42.6ＭJ/kg",
-    "imagePaths": [
-      "assets/images/figures/B1_2026_04_02_conditions.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2026_04_03",
@@ -4261,9 +4251,7 @@
     "correctIndex": 4,
     "aiExplanation": "正解は5番だよ。\n「懸濁物は、溶解性蒸発残留物が濃縮されたもので、水中に浮遊し、キャリオーバの原因となる。」\nが正しい内容だよ。",
     "officialExplanation": "懸濁物は、溶解性蒸発残留物が濃縮されたもので、水中に浮遊し、キャリオーバの原因となる。",
-    "imagePaths": [
-      "assets/images/figures/B1_2026_04_17_fraction.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2026_04_18",
@@ -4960,8 +4948,7 @@
     "aiExplanation": "正解は4番だよ。\n「(π／４)ｄｔ²」\nが正しい内容だよ。",
     "officialExplanation": "(π／４)ｄｔ²",
     "imagePaths": [
-      "assets/images/figures/B1_2026_10_06_F01.png",
-      "assets/images/figures/B1_2026_10_06_E01.png"
+      "assets/images/figures/B1_2026_10_06_F01.png"
     ]
   },
   {
@@ -5058,7 +5045,9 @@
     "correctIndex": 3,
     "aiExplanation": "正解は4番だよ。\n「Ａ：ＢＳ１／Ｂ：Ｒ１／Ｃ：開／Ｄ：ＢＳ２／Ｅ：Ｒ２」\nが正しい内容だよ。",
     "officialExplanation": "Ａ：ＢＳ１／Ｂ：Ｒ１／Ｃ：開／Ｄ：ＢＳ２／Ｅ：Ｒ２",
-    "imagePaths": []
+    "imagePaths": [
+      "assets/images/figures/B1_2026_10_10_F01.png"
+    ]
   },
   {
     "id": "q_lv1_B1_2026_10_11",
@@ -5226,9 +5215,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「水溶液の水素イオン濃度を[H⁺]で表したとき、この水溶液のpＨは、log[H⁺]となる。」\nが正しい内容だよ。",
     "officialExplanation": "水溶液の水素イオン濃度を[H⁺]で表したとき、この水溶液のpＨは、log[H⁺]となる。",
-    "imagePaths": [
-      "assets/images/figures/B1_2026_10_17_E01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2026_10_18",
@@ -5492,9 +5479,7 @@
     "correctIndex": 0,
     "aiExplanation": "正解は1番だよ。\n「Ａ，Ｂ」\nが正しい内容だよ。",
     "officialExplanation": "Ａ，Ｂ",
-    "imagePaths": [
-      "assets/images/figures/B1_2026_10_28_E01.png"
-    ]
+    "imagePaths": []
   },
   {
     "id": "q_lv1_B1_2026_10_29",

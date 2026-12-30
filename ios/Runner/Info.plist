@@ -68,6 +68,12 @@
 			</array>
 		</dict>
 	</dict>
+	<!-- 輸出コンプライアンス申告: 本アプリは標準的なHTTPS通信(Firebase/AdMob/
+	     StoreKit等)のみを使用し、独自の暗号化アルゴリズムは実装していないため
+	     falseとする。これにより、TestFlight/App Store提出のたびに
+	     Export Compliance情報を手動で回答する必要がなくなる。 -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- 本アプリ(ボイラー技士合格トレーニング)専用のAdMob App ID -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-1683177610891884~9369053978</string>

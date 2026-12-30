@@ -25,6 +25,11 @@ class QuizSessionProvider extends ChangeNotifier {
   /// 模試モード用: 選択した試験回 (結果画面でラベル表示等に使う)。
   ExamSession? mockExamSession;
 
+  /// 模試モード用: 中断時点の残り制限時間(秒)。
+  /// 新規開始時は null (= 画面側で満タンの制限時間を使う)。
+  /// 再開時は下書きに保存されていた残り時間を復元する。
+  int? mockExamRemainingSeconds;
+
   /// 模試モードの回答ログは、通常の Day1-5 進行ロジック (苦手復習の
   /// ミス率集計やカレンダー進捗) に一切影響を与えないよう、
   /// 専用の day 値 (範囲外の固定値) を使って記録する。
@@ -49,6 +54,7 @@ class QuizSessionProvider extends ChangeNotifier {
   QuizModeName? get _draftMode {
     if (mode == QuizMode.daily && !isReplay) return QuizModeName.daily;
     if (mode == QuizMode.review) return QuizModeName.review;
+    if (mode == QuizMode.mockExam) return QuizModeName.mockExam;
     return null;
   }
 
@@ -73,6 +79,23 @@ class QuizSessionProvider extends ChangeNotifier {
     final draft = await examRepo.getQuizDraft(QuizModeName.review);
     if (draft == null) return false;
     return _draftHasProgress(draft);
+  }
+
+  /// 「模試試験」に再開可能な下書きがあるか確認する。
+  /// [examSessionId] が保存されていた下書きの試験回と一致しない場合は、
+  /// 古い下書きとして自動的に破棄し false を返す。
+  Future<bool> hasResumableMockExamDraft(String examSessionId) async {
+    final draft = await examRepo.getQuizDraft(QuizModeName.mockExam);
+    if (draft == null) return false;
+    if (draft.sessionId != examSessionId) {
+      await examRepo.clearQuizDraft(QuizModeName.mockExam);
+      return false;
+    }
+    // 模試は全問未回答でも「中断して再開」の対象とする
+    // (制限時間が残っている限り途中から続けられるべきのため)。
+    final chosen = (jsonDecode(draft.chosenAnswersJson) as List<dynamic>);
+    final answeredCount = chosen.where((c) => c != null).length;
+    return answeredCount < chosen.length;
   }
 
   bool _draftHasProgress(QuizDraft draft) {
@@ -237,12 +260,48 @@ class QuizSessionProvider extends ChangeNotifier {
     isReplay = false;
     sessionId = session.id;
     mockExamSession = session;
+    mockExamRemainingSeconds = null;
     day = mockExamDayMarker;
     attempt = 1;
+    // 新しく始める (再開ではない) ため、古い下書きが残っていれば破棄する。
+    await examRepo.clearQuizDraft(QuizModeName.mockExam);
 
     final mockService = MockExamService(examRepo.db);
     questions = await mockService.fullQuestionsFor(session);
     _resetProgress();
+
+    isLoading = false;
+    notifyListeners();
+  }
+
+  /// 中断していた「模試試験」を、保存されていた地点(回答状況・残り時間)から
+  /// 再開する。[hasResumableMockExamDraft] が true を返した場合にのみ呼ぶこと。
+  Future<void> resumeMockExam(ExamSession session) async {
+    isLoading = true;
+    notifyListeners();
+
+    final draft = await examRepo.getQuizDraft(QuizModeName.mockExam);
+    if (draft == null) {
+      // 想定外 (呼び出し側のチェック漏れ)。新規開始にフォールバック。
+      isLoading = false;
+      notifyListeners();
+      await startMockExam(session);
+      return;
+    }
+
+    mode = QuizMode.mockExam;
+    isReplay = false;
+    sessionId = session.id;
+    mockExamSession = session;
+    mockExamRemainingSeconds = draft.remainingSeconds;
+    day = mockExamDayMarker;
+    attempt = draft.attempt ?? 1;
+
+    final ids = (jsonDecode(draft.questionIdsJson) as List<dynamic>)
+        .map((e) => e.toString())
+        .toList();
+    questions = await examRepo.getQuestionsByIds(ids);
+    _restoreFromDraft(draft);
 
     isLoading = false;
     notifyListeners();
@@ -303,7 +362,8 @@ class QuizSessionProvider extends ChangeNotifier {
     final q = currentQuestion;
     final correct = choiceIndex == q.correctIndex;
     final previousChoice = chosenAnswers[currentIndex];
-    final wasCorrect = previousChoice != null && previousChoice == q.correctIndex;
+    final wasCorrect =
+        previousChoice != null && previousChoice == q.correctIndex;
     chosenAnswers[currentIndex] = choiceIndex;
     if (correct && !wasCorrect) {
       correctCount++;
@@ -343,17 +403,26 @@ class QuizSessionProvider extends ChangeNotifier {
 
   /// 回答するたびに、現在の途中経過を下書きとして自動保存する
   /// (中断してアプリを完全に閉じても、次回同じ地点から再開できるようにするため)。
-  /// 「おかわり」は対象外。
-  Future<void> _saveDraft() async {
+  /// 「おかわり」は対象外。[remainingSeconds] は mockExam モードのみ使用する。
+  Future<void> _saveDraft({int? remainingSeconds}) async {
     final draftMode = _draftMode;
     if (draftMode == null) return;
     await examRepo.saveQuizDraft(
       mode: draftMode,
-      sessionId: draftMode == QuizModeName.daily ? sessionId : null,
+      sessionId:
+          draftMode == QuizModeName.daily || draftMode == QuizModeName.mockExam
+          ? sessionId
+          : null,
       day: draftMode == QuizModeName.daily ? day : null,
-      attempt: draftMode == QuizModeName.daily ? attempt : null,
+      attempt:
+          draftMode == QuizModeName.daily || draftMode == QuizModeName.mockExam
+          ? attempt
+          : null,
       questionIds: questions.map((q) => q.id).toList(),
       chosenAnswers: chosenAnswers,
+      remainingSeconds: draftMode == QuizModeName.mockExam
+          ? remainingSeconds
+          : null,
     );
   }
 
@@ -367,18 +436,28 @@ class QuizSessionProvider extends ChangeNotifier {
   /// 模試モード専用: 即時フィードバックを出さずに選択肢だけを記録する。
   /// (通常の [answer] は正誤をその場で確定させ画面遷移を伴うが、模試は
   /// 全問回答後にまとめて採点するため、選び直し・前後の移動を許可する)
-  void selectChoice(int choiceIndex) {
+  /// [remainingSeconds] は中断→再開のために下書きへ一緒に保存する残り時間。
+  void selectChoice(int choiceIndex, {int? remainingSeconds}) {
     final q = currentQuestion;
     final correct = choiceIndex == q.correctIndex;
     final previousChoice = chosenAnswers[currentIndex];
-    final wasCorrect = previousChoice != null && previousChoice == q.correctIndex;
+    final wasCorrect =
+        previousChoice != null && previousChoice == q.correctIndex;
     chosenAnswers[currentIndex] = choiceIndex;
     if (correct && !wasCorrect) {
       correctCount++;
     } else if (!correct && wasCorrect) {
       correctCount--;
     }
+    _saveDraft(remainingSeconds: remainingSeconds);
     notifyListeners();
+  }
+
+  /// 模試モード専用: タイマーの残り時間が変化するたびに呼び、下書きに
+  /// 最新の残り時間を反映する (回答状況は変えずに時間だけ更新する)。
+  Future<void> updateMockExamRemainingSeconds(int remainingSeconds) async {
+    if (mode != QuizMode.mockExam) return;
+    await _saveDraft(remainingSeconds: remainingSeconds);
   }
 
   /// 模試モード専用: 指定した問題インデックスへ自由に移動する。

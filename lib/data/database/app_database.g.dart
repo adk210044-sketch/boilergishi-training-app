@@ -4133,6 +4133,17 @@ class $QuizDraftsTable extends QuizDrafts
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       );
+  static const VerificationMeta _remainingSecondsMeta = const VerificationMeta(
+    'remainingSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> remainingSeconds = GeneratedColumn<int>(
+    'remaining_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -4153,6 +4164,7 @@ class $QuizDraftsTable extends QuizDrafts
     attempt,
     questionIdsJson,
     chosenAnswersJson,
+    remainingSeconds,
     updatedAt,
   ];
   @override
@@ -4218,6 +4230,15 @@ class $QuizDraftsTable extends QuizDrafts
     } else if (isInserting) {
       context.missing(_chosenAnswersJsonMeta);
     }
+    if (data.containsKey('remaining_seconds')) {
+      context.handle(
+        _remainingSecondsMeta,
+        remainingSeconds.isAcceptableOrUnknown(
+          data['remaining_seconds']!,
+          _remainingSecondsMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -4263,6 +4284,10 @@ class $QuizDraftsTable extends QuizDrafts
         DriftSqlType.string,
         data['${effectivePrefix}chosen_answers_json'],
       )!,
+      remainingSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remaining_seconds'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -4284,6 +4309,7 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
   final int? attempt;
   final String questionIdsJson;
   final String chosenAnswersJson;
+  final int? remainingSeconds;
   final DateTime updatedAt;
   const QuizDraft({
     required this.id,
@@ -4293,6 +4319,7 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
     this.attempt,
     required this.questionIdsJson,
     required this.chosenAnswersJson,
+    this.remainingSeconds,
     required this.updatedAt,
   });
   @override
@@ -4311,6 +4338,9 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
     }
     map['question_ids_json'] = Variable<String>(questionIdsJson);
     map['chosen_answers_json'] = Variable<String>(chosenAnswersJson);
+    if (!nullToAbsent || remainingSeconds != null) {
+      map['remaining_seconds'] = Variable<int>(remainingSeconds);
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -4328,6 +4358,9 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
           : Value(attempt),
       questionIdsJson: Value(questionIdsJson),
       chosenAnswersJson: Value(chosenAnswersJson),
+      remainingSeconds: remainingSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remainingSeconds),
       updatedAt: Value(updatedAt),
     );
   }
@@ -4345,6 +4378,7 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
       attempt: serializer.fromJson<int?>(json['attempt']),
       questionIdsJson: serializer.fromJson<String>(json['questionIdsJson']),
       chosenAnswersJson: serializer.fromJson<String>(json['chosenAnswersJson']),
+      remainingSeconds: serializer.fromJson<int?>(json['remainingSeconds']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -4359,6 +4393,7 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
       'attempt': serializer.toJson<int?>(attempt),
       'questionIdsJson': serializer.toJson<String>(questionIdsJson),
       'chosenAnswersJson': serializer.toJson<String>(chosenAnswersJson),
+      'remainingSeconds': serializer.toJson<int?>(remainingSeconds),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -4371,6 +4406,7 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
     Value<int?> attempt = const Value.absent(),
     String? questionIdsJson,
     String? chosenAnswersJson,
+    Value<int?> remainingSeconds = const Value.absent(),
     DateTime? updatedAt,
   }) => QuizDraft(
     id: id ?? this.id,
@@ -4380,6 +4416,9 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
     attempt: attempt.present ? attempt.value : this.attempt,
     questionIdsJson: questionIdsJson ?? this.questionIdsJson,
     chosenAnswersJson: chosenAnswersJson ?? this.chosenAnswersJson,
+    remainingSeconds: remainingSeconds.present
+        ? remainingSeconds.value
+        : this.remainingSeconds,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   QuizDraft copyWithCompanion(QuizDraftsCompanion data) {
@@ -4395,6 +4434,9 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
       chosenAnswersJson: data.chosenAnswersJson.present
           ? data.chosenAnswersJson.value
           : this.chosenAnswersJson,
+      remainingSeconds: data.remainingSeconds.present
+          ? data.remainingSeconds.value
+          : this.remainingSeconds,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -4409,6 +4451,7 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
           ..write('attempt: $attempt, ')
           ..write('questionIdsJson: $questionIdsJson, ')
           ..write('chosenAnswersJson: $chosenAnswersJson, ')
+          ..write('remainingSeconds: $remainingSeconds, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -4423,6 +4466,7 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
     attempt,
     questionIdsJson,
     chosenAnswersJson,
+    remainingSeconds,
     updatedAt,
   );
   @override
@@ -4436,6 +4480,7 @@ class QuizDraft extends DataClass implements Insertable<QuizDraft> {
           other.attempt == this.attempt &&
           other.questionIdsJson == this.questionIdsJson &&
           other.chosenAnswersJson == this.chosenAnswersJson &&
+          other.remainingSeconds == this.remainingSeconds &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -4447,6 +4492,7 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
   final Value<int?> attempt;
   final Value<String> questionIdsJson;
   final Value<String> chosenAnswersJson;
+  final Value<int?> remainingSeconds;
   final Value<DateTime> updatedAt;
   const QuizDraftsCompanion({
     this.id = const Value.absent(),
@@ -4456,6 +4502,7 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
     this.attempt = const Value.absent(),
     this.questionIdsJson = const Value.absent(),
     this.chosenAnswersJson = const Value.absent(),
+    this.remainingSeconds = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   QuizDraftsCompanion.insert({
@@ -4466,6 +4513,7 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
     this.attempt = const Value.absent(),
     required String questionIdsJson,
     required String chosenAnswersJson,
+    this.remainingSeconds = const Value.absent(),
     required DateTime updatedAt,
   }) : mode = Value(mode),
        questionIdsJson = Value(questionIdsJson),
@@ -4479,6 +4527,7 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
     Expression<int>? attempt,
     Expression<String>? questionIdsJson,
     Expression<String>? chosenAnswersJson,
+    Expression<int>? remainingSeconds,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -4489,6 +4538,7 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
       if (attempt != null) 'attempt': attempt,
       if (questionIdsJson != null) 'question_ids_json': questionIdsJson,
       if (chosenAnswersJson != null) 'chosen_answers_json': chosenAnswersJson,
+      if (remainingSeconds != null) 'remaining_seconds': remainingSeconds,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -4501,6 +4551,7 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
     Value<int?>? attempt,
     Value<String>? questionIdsJson,
     Value<String>? chosenAnswersJson,
+    Value<int?>? remainingSeconds,
     Value<DateTime>? updatedAt,
   }) {
     return QuizDraftsCompanion(
@@ -4511,6 +4562,7 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
       attempt: attempt ?? this.attempt,
       questionIdsJson: questionIdsJson ?? this.questionIdsJson,
       chosenAnswersJson: chosenAnswersJson ?? this.chosenAnswersJson,
+      remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -4539,6 +4591,9 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
     if (chosenAnswersJson.present) {
       map['chosen_answers_json'] = Variable<String>(chosenAnswersJson.value);
     }
+    if (remainingSeconds.present) {
+      map['remaining_seconds'] = Variable<int>(remainingSeconds.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -4555,6 +4610,7 @@ class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
           ..write('attempt: $attempt, ')
           ..write('questionIdsJson: $questionIdsJson, ')
           ..write('chosenAnswersJson: $chosenAnswersJson, ')
+          ..write('remainingSeconds: $remainingSeconds, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -6575,6 +6631,7 @@ typedef $$QuizDraftsTableCreateCompanionBuilder =
       Value<int?> attempt,
       required String questionIdsJson,
       required String chosenAnswersJson,
+      Value<int?> remainingSeconds,
       required DateTime updatedAt,
     });
 typedef $$QuizDraftsTableUpdateCompanionBuilder =
@@ -6586,6 +6643,7 @@ typedef $$QuizDraftsTableUpdateCompanionBuilder =
       Value<int?> attempt,
       Value<String> questionIdsJson,
       Value<String> chosenAnswersJson,
+      Value<int?> remainingSeconds,
       Value<DateTime> updatedAt,
     });
 
@@ -6630,6 +6688,11 @@ class $$QuizDraftsTableFilterComposer
 
   ColumnFilters<String> get chosenAnswersJson => $composableBuilder(
     column: $table.chosenAnswersJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remainingSeconds => $composableBuilder(
+    column: $table.remainingSeconds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6683,6 +6746,11 @@ class $$QuizDraftsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remainingSeconds => $composableBuilder(
+    column: $table.remainingSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6720,6 +6788,11 @@ class $$QuizDraftsTableAnnotationComposer
 
   GeneratedColumn<String> get chosenAnswersJson => $composableBuilder(
     column: $table.chosenAnswersJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remainingSeconds => $composableBuilder(
+    column: $table.remainingSeconds,
     builder: (column) => column,
   );
 
@@ -6765,6 +6838,7 @@ class $$QuizDraftsTableTableManager
                 Value<int?> attempt = const Value.absent(),
                 Value<String> questionIdsJson = const Value.absent(),
                 Value<String> chosenAnswersJson = const Value.absent(),
+                Value<int?> remainingSeconds = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => QuizDraftsCompanion(
                 id: id,
@@ -6774,6 +6848,7 @@ class $$QuizDraftsTableTableManager
                 attempt: attempt,
                 questionIdsJson: questionIdsJson,
                 chosenAnswersJson: chosenAnswersJson,
+                remainingSeconds: remainingSeconds,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -6785,6 +6860,7 @@ class $$QuizDraftsTableTableManager
                 Value<int?> attempt = const Value.absent(),
                 required String questionIdsJson,
                 required String chosenAnswersJson,
+                Value<int?> remainingSeconds = const Value.absent(),
                 required DateTime updatedAt,
               }) => QuizDraftsCompanion.insert(
                 id: id,
@@ -6794,6 +6870,7 @@ class $$QuizDraftsTableTableManager
                 attempt: attempt,
                 questionIdsJson: questionIdsJson,
                 chosenAnswersJson: chosenAnswersJson,
+                remainingSeconds: remainingSeconds,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0

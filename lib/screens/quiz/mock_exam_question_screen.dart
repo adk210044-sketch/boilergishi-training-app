@@ -22,14 +22,17 @@ class MockExamQuestionScreen extends StatefulWidget {
   const MockExamQuestionScreen({super.key});
 
   @override
-  State<MockExamQuestionScreen> createState() =>
-      _MockExamQuestionScreenState();
+  State<MockExamQuestionScreen> createState() => _MockExamQuestionScreenState();
 }
 
 class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
   Timer? _timer;
   late Duration _remaining;
   bool _submitting = false;
+  // 残り時間のDB保存(下書き更新)は毎秒行うと負荷が高いため、
+  // 一定間隔ごとにのみ永続化する(表示は毎秒更新する)。
+  static const int _persistIntervalSeconds = 15;
+  int _ticksSinceLastPersist = 0;
 
   @override
   void initState() {
@@ -38,7 +41,10 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
     final examType = quiz.questions.isNotEmpty
         ? quiz.questions.first.examType
         : 'lv2';
-    _remaining = MockExamService.timeLimitFor(examType);
+    final resumedSeconds = quiz.mockExamRemainingSeconds;
+    _remaining = resumedSeconds != null
+        ? Duration(seconds: resumedSeconds)
+        : MockExamService.timeLimitFor(examType);
     _timer = Timer.periodic(const Duration(seconds: 1), _onTick);
   }
 
@@ -60,6 +66,16 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
       timer.cancel();
       _remaining = Duration.zero;
       _autoSubmit();
+      return;
+    }
+    // 残り時間を一定間隔で下書きに永続化し、アプリを完全に閉じて再開しても
+    // 残り時間が概ね正しく引き継がれるようにする。
+    _ticksSinceLastPersist++;
+    if (_ticksSinceLastPersist >= _persistIntervalSeconds) {
+      _ticksSinceLastPersist = 0;
+      context.read<QuizSessionProvider>().updateMockExamRemainingSeconds(
+        _remaining.inSeconds,
+      );
     }
   }
 
@@ -74,16 +90,16 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
     _timer?.cancel();
     final quiz = context.read<QuizSessionProvider>();
     final result = await quiz.completeSession();
-    final hasFullAccess = mounted ? context.read<AppState>().hasFullAccess : true;
+    final hasFullAccess = mounted
+        ? context.read<AppState>().hasFullAccess
+        : true;
 
     void goToResult() {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => MockExamResultScreen(
-            score: result.score,
-            timeUp: timeUp,
-          ),
+          builder: (_) =>
+              MockExamResultScreen(score: result.score, timeUp: timeUp),
         ),
       );
     }
@@ -145,6 +161,12 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
   }
 
   Future<void> _onQuit(BuildContext context) async {
+    // 中断確認シートを開く前に、その時点の正確な残り時間を下書きに保存する
+    // (定期保存のタイミングを待たず、中断操作時点の値を確実に反映するため)。
+    await context.read<QuizSessionProvider>().updateMockExamRemainingSeconds(
+      _remaining.inSeconds,
+    );
+    if (!context.mounted) return;
     final result = await showQuitConfirmSheet(context);
     if (result == true && context.mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -261,9 +283,7 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
         final qNo = quiz.questionNumber;
         final total = quiz.totalQuestions;
         final chosen = quiz.chosenAnswers[quiz.currentIndex];
-        final answeredCount = quiz.chosenAnswers
-            .where((c) => c != null)
-            .length;
+        final answeredCount = quiz.chosenAnswers.where((c) => c != null).length;
         final isLowTime = _remaining.inMinutes < 10;
 
         return Scaffold(
@@ -372,9 +392,7 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                           child: Row(
-                            children: [
-                              CategoryChip(category: q.categoryName),
-                            ],
+                            children: [CategoryChip(category: q.categoryName)],
                           ),
                         ),
                         Padding(
@@ -398,7 +416,10 @@ class _MockExamQuestionScreenState extends State<MockExamQuestionScreen> {
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: GestureDetector(
-                                  onTap: () => quiz.selectChoice(i),
+                                  onTap: () => quiz.selectChoice(
+                                    i,
+                                    remainingSeconds: _remaining.inSeconds,
+                                  ),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 18,

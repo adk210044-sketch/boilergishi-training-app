@@ -25,10 +25,33 @@ class MockExamIntroScreen extends StatefulWidget {
 
 class _MockExamIntroScreenState extends State<MockExamIntroScreen> {
   bool _starting = false;
+  bool _checkedDraft = false;
+  bool _hasResumableDraft = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkDraft());
+  }
+
+  Future<void> _checkDraft() async {
+    final hasDraft = await widget.quiz.hasResumableMockExamDraft(
+      widget.session.id,
+    );
+    if (!mounted) return;
+    setState(() {
+      _hasResumableDraft = hasDraft;
+      _checkedDraft = true;
+    });
+  }
 
   Future<void> _start() async {
     setState(() => _starting = true);
-    await widget.quiz.startMockExam(widget.session);
+    if (_hasResumableDraft) {
+      await widget.quiz.resumeMockExam(widget.session);
+    } else {
+      await widget.quiz.startMockExam(widget.session);
+    }
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const MockExamQuestionScreen()),
@@ -101,6 +124,38 @@ class _MockExamIntroScreenState extends State<MockExamIntroScreen> {
                       value: '前後の問題に自由に移動できます',
                     ),
                     const SizedBox(height: 24),
+                    if (_checkedDraft && _hasResumableDraft)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: ZenColors.accentSoft,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: ZenColors.accent),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.pause_circle_outline,
+                              size: 18,
+                              color: ZenColors.accentDeep,
+                            ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                '中断中の模試があります。続きから再開できます'
+                                '(残り時間・回答状況はそのまま引き継がれます)。',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: ZenColors.accentDeep,
+                                  height: 1.6,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -126,7 +181,11 @@ class _MockExamIntroScreenState extends State<MockExamIntroScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
               child: ZenPrimaryButton(
-                label: _starting ? '準備中…' : 'この回の模試をはじめる',
+                label: _starting
+                    ? '準備中…'
+                    : (_checkedDraft && _hasResumableDraft
+                          ? '続きから再開する'
+                          : 'この回の模試をはじめる'),
                 onPressed: _starting ? null : _start,
               ),
             ),

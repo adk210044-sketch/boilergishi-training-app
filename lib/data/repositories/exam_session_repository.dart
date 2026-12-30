@@ -10,7 +10,7 @@ import '../services/day_split_service.dart';
 /// QuizDraft (一時保存) のモード種別。
 /// (providers/quiz_session_provider.dart の QuizMode と対応するが、
 /// データ層とプロバイダー層の依存方向を保つためここに独立して定義する)
-enum QuizModeName { daily, review }
+enum QuizModeName { daily, review, mockExam }
 
 /// ExamSessions・DailyProgress・AnswerLog・CalendarMarks を扱うリポジトリ。
 /// 1週間サイクル (Day1-5 新問 + Day6-7 復習) の管理を担う。
@@ -444,7 +444,9 @@ class ExamSessionRepository {
   Future<void> _repairOverScoredProgress(String sessionId) async {
     final overScored =
         await (db.select(db.dailyProgress)..where(
-              (t) => t.sessionId.equals(sessionId) & t.score.isBiggerThanValue(100),
+              (t) =>
+                  t.sessionId.equals(sessionId) &
+                  t.score.isBiggerThanValue(100),
             ))
             .get();
     if (overScored.isEmpty) return;
@@ -460,7 +462,8 @@ class ExamSessionRepository {
     final overScoredMarks =
         await (db.select(db.calendarMarks)..where(
               (t) =>
-                  t.sessionId.equals(sessionId) & t.score.isBiggerThanValue(100),
+                  t.sessionId.equals(sessionId) &
+                  t.score.isBiggerThanValue(100),
             ))
             .get();
     for (final row in overScoredMarks) {
@@ -682,11 +685,27 @@ class ExamSessionRepository {
 
   /// 「今日の9問」下書きの固定ID
   static const int draftIdDaily = 1;
+
   /// 「苦手復習」下書きの固定ID
   static const int draftIdReview = 2;
 
-  /// 中断時の回答途中セッションを一時保存する (daily/review共通)。
-  /// [sessionId]/[day]/[attempt] は daily モードのみ使用 (reviewはnullでよい)。
+  /// 「模試試験」下書きの固定ID
+  static const int draftIdMockExam = 3;
+
+  int _draftIdFor(QuizModeName mode) {
+    switch (mode) {
+      case QuizModeName.daily:
+        return draftIdDaily;
+      case QuizModeName.review:
+        return draftIdReview;
+      case QuizModeName.mockExam:
+        return draftIdMockExam;
+    }
+  }
+
+  /// 中断時の回答途中セッションを一時保存する (daily/review/mockExam共通)。
+  /// [sessionId]/[day]/[attempt] は daily モードのみ使用 (他はnullでよい)。
+  /// [remainingSeconds] は mockExam モードのみ使用 (中断時点の残り制限時間)。
   Future<void> saveQuizDraft({
     required QuizModeName mode,
     String? sessionId,
@@ -694,8 +713,9 @@ class ExamSessionRepository {
     int? attempt,
     required List<String> questionIds,
     required List<int?> chosenAnswers,
+    int? remainingSeconds,
   }) async {
-    final id = mode == QuizModeName.daily ? draftIdDaily : draftIdReview;
+    final id = _draftIdFor(mode);
     await db
         .into(db.quizDrafts)
         .insertOnConflictUpdate(
@@ -707,6 +727,7 @@ class ExamSessionRepository {
             attempt: Value(attempt),
             questionIdsJson: jsonEncode(questionIds),
             chosenAnswersJson: jsonEncode(chosenAnswers),
+            remainingSeconds: Value(remainingSeconds),
             updatedAt: DateTime.now(),
           ),
         );
@@ -714,7 +735,7 @@ class ExamSessionRepository {
 
   /// 指定モードの下書きを取得する (存在しなければ null)。
   Future<QuizDraft?> getQuizDraft(QuizModeName mode) async {
-    final id = mode == QuizModeName.daily ? draftIdDaily : draftIdReview;
+    final id = _draftIdFor(mode);
     return (db.select(
       db.quizDrafts,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -722,10 +743,8 @@ class ExamSessionRepository {
 
   /// 指定モードの下書きを削除する (完走時・中断確定時に呼ぶ)。
   Future<void> clearQuizDraft(QuizModeName mode) async {
-    final id = mode == QuizModeName.daily ? draftIdDaily : draftIdReview;
-    await (db.delete(
-      db.quizDrafts,
-    )..where((t) => t.id.equals(id))).go();
+    final id = _draftIdFor(mode);
+    await (db.delete(db.quizDrafts)..where((t) => t.id.equals(id))).go();
   }
 
   /// 連続日数 (streak) を計算

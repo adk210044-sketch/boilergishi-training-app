@@ -23,7 +23,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +61,10 @@ class AppDatabase extends _$AppDatabase {
         // 無期限無料期間を付与しないため)。新規インストールのみ
         // SettingsRepository.getOrCreate() で現在時刻がセットされる。
         await m.addColumn(userSettings, userSettings.firstLaunchAt);
+      }
+      if (from < 8) {
+        // 模試試験モードの一時中断/再開対応: 残り時間(秒)を保存するカラムを追加。
+        await m.addColumn(quizDrafts, quizDrafts.remainingSeconds);
       }
     },
   );

@@ -123,6 +123,11 @@ class DiagnosisService {
   /// 指定した examType の全問題に対する回答状況から診断を作成する。
   /// 一度も回答していない場合は totalQuestions=0 の診断を返す
   /// (呼び出し側で「データ不足」として扱うこと)。
+  /// 「苦手復習」の回答ログに使われる固定セッションID。
+  /// (providers/quiz_session_provider.dart の reviewSessionId と同じ値。
+  ///  循環import を避けるためここに複製して定義する)
+  static const String reviewSessionId = 'review';
+
   Future<PassDiagnosis> diagnose(String examType) async {
     // 1. examType に属する全セッションIDを取得
     final sessions = await examRepo.getAllSessions();
@@ -139,9 +144,15 @@ class DiagnosisService {
       );
     }
 
-    // 2. 全回答ログを取得 (苦手復習時の固定IDは対象外: 学習進捗ログのみ)
+    // 2. 全回答ログを取得。
+    // 「今日のN問」等の通常セッションに加え、「苦手復習」の回答ログ
+    // (sessionId == reviewSessionId の固定ID) も集計対象に含める。
+    // 苦手復習で出題される問題は examType に属する過去問から選ばれて
+    // いるため、現在選択中の examType の診断に含めるのが正しい挙動。
     final rows = await db.select(db.answerLog).get();
-    final relevant = rows.where((r) => sessionIds.contains(r.sessionId));
+    final relevant = rows.where(
+      (r) => sessionIds.contains(r.sessionId) || r.sessionId == reviewSessionId,
+    );
 
     // 3. 問題IDごとに最新の回答のみ採用
     final latestByQuestion = <String, AnswerLogData>{};

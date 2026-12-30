@@ -134,7 +134,7 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'ご報告ありがとうございます',
+              '報告フォームを開きました',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -143,7 +143,7 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
             ),
             const SizedBox(height: 8),
             const Text(
-              '貴重なご指摘をお寄せいただき、\n誠にありがとうございます。\nサービス改善に努めてまいります。',
+              'ブラウザで開いたフォームの内容をご確認のうえ、\n「送信」ボタンを押して報告を完了してください。\n貴重なご指摘をお寄せいただき、誠にありがとうございます。',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -192,7 +192,7 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
             ),
             const SizedBox(height: 16),
             const Text(
-              '送信に失敗しました',
+              'フォームを開けませんでした',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -210,7 +210,7 @@ class _ReportErrorSheetContentState extends State<_ReportErrorSheetContent> {
               ),
             ),
             const SizedBox(height: 24),
-            ZenPrimaryButton(label: 'もう一度送信する', onPressed: _send),
+            ZenPrimaryButton(label: 'もう一度開く', onPressed: _send),
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,

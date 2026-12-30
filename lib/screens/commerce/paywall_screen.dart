@@ -104,6 +104,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     const features = [
       (title: '全過去問 解放', sub: '1級・2級あわせて640問以上'),
       (title: '選べる過去問', sub: '未着手・挑戦中・完走が一目でわかる'),
+      (title: '苦手復習 無制限', sub: '間違えた問題を回数制限なく繰り返し復習できる'),
       (title: 'おかわり機能', sub: 'Day1〜5から好きな回を選んで解き直せる'),
       (title: '学習データを引き継ぎ', sub: '苦手・花丸・連続記録は、購入後もそのまま'),
     ];

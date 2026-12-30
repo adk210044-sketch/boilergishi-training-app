@@ -6,7 +6,9 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 /// 買い切りプラン (非消耗型) 課金の商品ID。¥980。
 /// App Store Connect / Google Play Console 側で、この文字列と一致する
 /// 「アプリ内購入商品(Non-Consumable / 買い切り)」を作成しておくこと。
-const String kUnlockAllProductId = 'unlock_all_exams';
+/// (旧ID 'unlock_all_exams' はアカウント内の別アプリと重複したため、
+///  App Store Connect 上では 'boiler_unlock_all_exams' として作成し直した)
+const String kUnlockAllProductId = 'boiler_unlock_all_exams';
 
 /// 月額サブスクリプション課金の商品ID。¥480/月。
 /// Google Play Console / App Store Connect 側で、この文字列と一致する
